@@ -1,11 +1,8 @@
 'use client';
-/**
- * Forgot-password screen extracted from the FlowApp prototype.
- * There is no reset endpoint yet, so the "email sent" state is simulated
- * (same as the prototype) — but now via useState, not DOM toggling.
- */
+/** Forgot-password screen: asks the API to email a reset link (logged to the server console in dev). */
 import { useState } from 'react';
 import Link from 'next/link';
+import { post, ApiError } from '../ws/api';
 
 const validEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
 
@@ -14,14 +11,19 @@ export default function ForgotForm() {
   const [invalid, setInvalid] = useState(false);
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
+  const [error, setError] = useState('');
 
-  function onSubmit(e: React.FormEvent) {
+  async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!validEmail(email)) { setInvalid(true); return; }
-    setInvalid(false);
+    setInvalid(false); setError('');
     setSending(true);
-    // No reset endpoint yet — simulate the send, then show the confirmation.
-    setTimeout(() => { setSending(false); setSent(true); }, 800);
+    try {
+      await post('/auth/forgot-password', { email });
+      setSent(true);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Something went wrong. Try again.');
+    } finally { setSending(false); }
   }
 
   return (
@@ -48,6 +50,7 @@ export default function ForgotForm() {
                           onChange={(e) => { setEmail(e.target.value); if (invalid) setInvalid(false); }} />
                       </div>
                     </div>
+                    {error && <p className="hint" role="alert">{error}</p>}
                     <button className="btn btn-primary btn-lg w-full" type="submit" disabled={sending}>
                       {sending ? <><span className="spinner" />Sending…</> : 'Send reset link'}
                     </button>

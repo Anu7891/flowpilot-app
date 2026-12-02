@@ -12,3 +12,14 @@ export const loginSchema = z.object({
   password: z.string().min(1),
 }).strict();
 export type LoginDto = z.infer<typeof loginSchema>;
+
+export const forgotPasswordSchema = z.object({
+  email: z.string().trim().toLowerCase().email('Enter a valid email.'),
+}).strict();
+export type ForgotPasswordDto = z.infer<typeof forgotPasswordSchema>;
+
+export const resetPasswordSchema = z.object({
+  token: z.string().min(20).max(200),
+  password: z.string().min(8, 'Password must be at least 8 characters.').max(200),
+}).strict();
+export type ResetPasswordDto = z.infer<typeof resetPasswordSchema>;
