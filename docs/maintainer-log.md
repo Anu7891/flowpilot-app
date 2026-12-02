@@ -8,7 +8,7 @@ Newest entries at the top.
 1. [x] Vitest unit tests for pure server logic + `npm test` in CI — PR #15
 2. [x] Service tests with a mocked/fake repository layer — PR #16 (task, workspace, auth)
 3. [x] Password reset backend (token model, request/reset routes, `sendEmail()` abstraction that logs in dev)
-4. [ ] Search across tasks and projects in a workspace
+4. [x] Search across tasks and projects in a workspace
 5. [ ] Calendar / due-date view
 6. [ ] Playwright E2E (signup → workspace → project → task) with Postgres in CI
 7. [ ] Accessibility & UX polish, README improvements
@@ -24,6 +24,13 @@ Newest entries at the top.
 **Help chahiye:** run the new migration on the real DB (`npx prisma migrate deploy`, or paste `prisma/migrations/20261202160000_password_reset/migration.sql` into Neon). Optional: set `APP_URL` in prod. No emails are actually sent until a provider is added in `sendEmail.ts`.
 
 **Next:** item 4 — search across tasks and projects.
+
+
+## 2026-12-02 — night (run 2, PR 2)
+
+**Done:** Workspace search. `GET /api/v1/workspaces/[slug]/search?q=` (projects + tasks, case-insensitive contains, workspace-scoped, skips soft-deleted), `/w/[slug]/search` page with debounced input, "Search" link in the sidebar. 3 new tests (117 total). Search is plain `ILIKE` — fine for now; add a Postgres trigram/full-text index if tables grow.
+
+**Next:** item 5 — calendar / due-date view for a project's tasks.
 
 ## 2026-12-02 — night (manual run)
 

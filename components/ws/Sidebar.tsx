@@ -15,6 +15,7 @@ export default function Sidebar({ slug }: { slug: string }) {
   const prefetchProject = usePrefetchProject();
 
   const isHome = pathname === `/w/${slug}`;
+  const onSearch = pathname === `/w/${slug}/search`;
   const onProjects = pathname === `/w/${slug}/projects`;
   const activeProjectId = pathname.startsWith(`/w/${slug}/projects/`) ? pathname.split('/').pop() : null;
 
@@ -27,6 +28,7 @@ export default function Sidebar({ slug }: { slug: string }) {
 
       <nav className="side-nav">
         <button className={`side-link ${isHome ? 'active' : ''}`} onClick={() => router.push(`/w/${slug}`)}><Icon name="i-home" /> Home</button>
+        <button className={`side-link ${onSearch ? 'active' : ''}`} onClick={() => router.push(`/w/${slug}/search`)}><Icon name="i-search" /> Search</button>
         <button className="side-link" onClick={() => router.push('/dashboard')}><Icon name="i-inbox" /> Inbox</button>
         <button className={`side-link ${onProjects ? 'active' : ''}`} data-tour="projects" onClick={() => router.push(`/w/${slug}/projects`)}><Icon name="i-layers" /> Projects</button>
 
