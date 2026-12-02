@@ -75,6 +75,7 @@ export const userRepo = {
   touchActivity: vi.fn(),
 };
 
+export const searchRepo = { projects: vi.fn(), tasks: vi.fn() };
 export const activityRepo = { log: vi.fn() };
 export const notificationRepo = { create: vi.fn(), createMany: vi.fn() };
 
@@ -99,6 +100,7 @@ export const taskRepoModule = { taskRepo };
 export const projectRepoModule = { projectRepo };
 export const workspaceRepoModule = { workspaceRepo };
 export const memberRepoModule = { memberRepo };
+export const searchRepoModule = { searchRepo };
 export const userRepoModule = { userRepo };
 export const activityRepoModule = { activityRepo };
 export const notificationRepoModule = { notificationRepo };
