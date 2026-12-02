@@ -98,6 +98,8 @@ On Windows you can instead double-click `SETUP.bat` the first time and `START.ba
 | `npm run dev` | Start the dev server |
 | `npm run build` | Production build |
 | `npm run typecheck` | Type-check the whole project |
+| `npm test` | Run unit tests (Vitest) once |
+| `npm run test:watch` | Re-run tests on every file save |
 | `npm run db:up` | Start local Postgres in Docker |
 | `npm run db:migrate` | Apply migrations (dev) |
 | `npm run db:seed` | Load demo data |
@@ -110,4 +112,6 @@ On Windows you can instead double-click `SETUP.bat` the first time and `START.ba
 - [ ] File attachments on tasks (schema exists, API pending)
 - [ ] Search, calendar / due-date view
 - [ ] Real-time board updates
-- [ ] Automated tests (Vitest for services, Playwright for key flows)
+- [x] Unit tests for permissions, utils and validators (Vitest, runs in CI)
+- [ ] Service tests with a fake repository layer
+- [ ] End-to-end tests (Playwright) for key flows
