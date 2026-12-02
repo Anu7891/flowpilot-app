@@ -6,7 +6,7 @@ Newest entries at the top.
 ## Backlog status
 
 1. [x] Vitest unit tests for pure server logic + `npm test` in CI — PR #15
-2. [ ] Service tests with a mocked/fake repository layer
+2. [x] Service tests with a mocked/fake repository layer — PR #16 (task, workspace, auth)
 3. [ ] Password reset backend (token model, request/reset routes, `sendEmail()` abstraction that logs in dev)
 4. [ ] Search across tasks and projects in a workspace
 5. [ ] Calendar / due-date view
@@ -14,6 +14,23 @@ Newest entries at the top.
 7. [ ] Accessibility & UX polish, README improvements
 
 ---
+
+## 2026-12-02 — night (manual run)
+
+**Done:** Service tests running the real service + permission code against in-memory fakes (40 new tests, 108 total):
+- `src/server/test/fakes.ts` — `vi.fn()` fakes for every repository the services use, plus a real in-memory membership map (`setMember(ws, user, role)`) behind the Prisma lookup in `permissions/guard`. `resetFakes()` in `beforeEach`.
+- `task.service` — position-at-end-of-column, MEMBER can only delete own tasks, ADMIN can delete any, guests blocked, assignee must be in the workspace, notification only for a *new* assignee who isn't you, activity action (`status_changed` / `moved` / `updated`), cursor paging, deleted project → 404.
+- `workspace.service` — slug conflicts, non-members get 404, archive/unarchive → `archivedAt`, archive notifies everyone except the actor, owner-only delete, invite/role-change/remove rules (owner untouchable, members can leave themselves), can't switch into an archived workspace.
+- `auth.service` — bcrypt hash stored, duplicate email 409, login strips `passwordHash`, same error for wrong password vs unknown email.
+- Sanity check: flipping the MEMBER delete rule made the suite fail.
+
+**PR:** #16
+
+**Not covered yet:** `project.service`, `comment.service`, `invitation.service`, `settings/notification/activity` services. Add them using the same fakes when touching those files.
+
+**Help chahiye:** none.
+
+**Next:** item 3 — password reset backend (PasswordResetToken model + migration, request/reset routes, `sendEmail()` that logs the link in dev, wire up the forgot-password UI).
 
 ## 2026-12-02 — night
 

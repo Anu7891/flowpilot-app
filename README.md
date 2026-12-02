@@ -113,5 +113,5 @@ On Windows you can instead double-click `SETUP.bat` the first time and `START.ba
 - [ ] Search, calendar / due-date view
 - [ ] Real-time board updates
 - [x] Unit tests for permissions, utils and validators (Vitest, runs in CI)
-- [ ] Service tests with a fake repository layer
+- [x] Service tests with a fake repository layer (task, workspace, auth)
 - [ ] End-to-end tests (Playwright) for key flows
