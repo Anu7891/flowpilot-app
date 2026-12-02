@@ -1,62 +1,113 @@
-# FlowPilot — Next.js app
+# FlowPilot
 
-FlowPilot ke teeno design deliverables (design system, landing page, auth + onboarding)
-ab ek proper **Next.js 14 (App Router) + TypeScript** project me hain.
-Tailwind ki zaroorat nahi — design tokens CSS variables me hain (`app/globals.css`),
-wahi single source of truth hai.
+A multi-tenant project management app — workspaces, projects, a drag-and-drop task board, comments, invitations and notifications — built with **Next.js 14, TypeScript, Prisma and PostgreSQL**.
 
-## Run karne ke liye
+> 🚧 Live demo: _coming soon_
+
+<!-- Add screenshots here: docs/screenshots/board.png, docs/screenshots/landing.png -->
+
+## Features
+
+- **Auth** — email + password signup/login (bcrypt hashing, signed JWT session cookies via `jose`), rate-limited endpoints
+- **Workspaces** — create and switch between workspaces, each with its own URL (`/w/[slug]`), settings and members
+- **Roles & permissions** — Owner / Admin / Member / Guest, enforced on the server by a central permission matrix
+- **Invitations** — invite by email, accept / reject / resend / revoke
+- **Projects & tasks** — kanban board with drag-and-drop ordering, list view, status, priority, assignee, due date, estimates
+- **Comments & activity** — threaded task comments and a per-workspace activity log
+- **Notifications** — in-app notifications with mark-as-read
+- **Onboarding** — 8-step guided setup after signup
+- **Design system** — custom design tokens as CSS variables (no UI framework), documented at `/design-system`
+
+## Tech stack
+
+| Layer | Tools |
+| --- | --- |
+| Frontend | Next.js 14 (App Router), React 18, TanStack Query, plain CSS with design tokens |
+| Backend | Next.js route handlers (`/api/v1`), Zod validation |
+| Database | PostgreSQL 16, Prisma ORM |
+| Auth | bcryptjs, jose (JWT) |
+| Language | TypeScript (strict mode) |
+
+## Architecture
+
+The backend is a **shared-schema multi-tenant** design: every tenant-owned row is scoped to a `workspaceId`, and every request is checked against the caller's workspace membership before touching data.
+
+Each request flows through four layers in `src/server/`:
+
+```
+HTTP request
+  → validators/    Zod schemas — is the input valid?
+  → permissions/   role → permission matrix — is the user allowed?
+  → services/      business rules and transactions
+  → repositories/  Prisma queries, always scoped to a workspace
+  → activity log + typed JSON response
+```
+
+See [`docs/backend-architecture.md`](docs/backend-architecture.md) for the full ER diagram and design decisions.
+
+### Project structure
+
+```
+app/
+  api/v1/          REST API (auth, workspaces, projects, tasks, comments, invitations, notifications)
+  w/[slug]/        the signed-in app: home, projects, board, settings
+  (auth pages)     welcome, signup, login, forgot-password, verify, onboarding
+  globals.css      design tokens — the single source of truth for colors, type, spacing
+components/
+  ws/              workspace app UI (shell, sidebar, board, task panel, settings)
+  auth/            auth forms
+  ui/              shared primitives (Button, Field, Badge)
+src/server/        backend layers (see above)
+prisma/            schema, migrations, seed data
+docs/              architecture and setup guides
+```
+
+## Getting started
+
+**Requirements:** Node.js 18+ and a PostgreSQL database — either [Neon](https://neon.tech) (free, nothing to install) or Docker.
 
 ```bash
+# 1. Install dependencies
 npm install
+
+# 2. Configure environment
+cp .env.example .env
+#   - set DATABASE_URL (Neon connection string, or keep the Docker default)
+#   - set AUTH_SECRET to a long random string:  openssl rand -hex 32
+
+# 3. (Docker only) start Postgres
+npm run db:up
+
+# 4. Create tables and load demo data
+npm run db:migrate
+npm run db:seed
+
+# 5. Run the app
 npm run dev
 # open http://localhost:3000
 ```
 
-## Routes
+**Demo login** (after seeding): `mara@acme.dev` / `demo1234`
 
-| Route              | Kya hai                                             |
-| ------------------ | --------------------------------------------------- |
-| `/`                | Landing page                                        |
-| `/design-system`   | Design Foundation v1.0 (living style guide)         |
-| `/welcome`         | Auth — welcome screen                               |
-| `/signup` `/login` | Auth forms (validation, strength meter, states)     |
-| `/forgot-password` | Reset flow + success state                          |
-| `/verify`          | Email verified (animated check)                     |
-| `/account-created` | Post-signup welcome                                 |
-| `/onboarding`      | 8-step guided setup (state carries to summary)      |
-| `/dashboard`       | Skeleton → empty states                             |
+On Windows you can instead double-click `SETUP.bat` the first time and `START.bat` after that. A step-by-step beginner guide (in Hinglish) is in [`docs/backend-setup.md`](docs/backend-setup.md).
 
-## Structure
+## Scripts
 
-```
-app/
-  globals.css      <- DESIGN TOKENS (colors, type, spacing, radius, shadows, motion)
-  ds.css           <- design-system page styles (scoped: .pg-ds)
-  landing.css      <- landing styles (scoped: .pg-landing)
-  flow.css         <- auth/onboarding styles (scoped: .pg-flow)
-  layout.tsx       <- fonts, icon sprite, global css
-  page.jsx         <- landing
-  design-system/   <- style guide route
-  welcome/ signup/ login/ ... dashboard/   <- thin wrappers over FlowApp
-components/
-  IconSprite.tsx   <- saare icons (Lucide-style, 1.5px stroke)
-  FlowApp.jsx      <- 16-screen auth+onboarding prototype (initial screen per route)
-  ui/              <- Button / Field / Badge — component extraction ka starting point
-```
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the dev server |
+| `npm run build` | Production build |
+| `npm run typecheck` | Type-check the whole project |
+| `npm run db:up` | Start local Postgres in Docker |
+| `npm run db:migrate` | Apply migrations (dev) |
+| `npm run db:seed` | Load demo data |
+| `npm run db:studio` | Browse the database in Prisma Studio |
 
-## Demo hooks (prototype)
+## Roadmap
 
-- Workspace name `acme`, `test`, `flowpilot` → "already taken" error
-- Login email `offline@demo.com` → network error alert
-- Login password < 8 chars → auth error
-- Bottom-right **Screens** button → kisi bhi screen par jump
-
-## Next steps (kal ke liye)
-
-1. `FlowApp.jsx` ko screen-wise components me todo (`components/flow/SignupForm.tsx` etc.)
-   aur DOM-effect logic ko React state (`useState`) me convert karo.
-2. In-flow transitions ko `next/navigation` router pe le jao (abhi SPA-style hain).
-3. `components/ui/` kit ko badhao — Button/Field/Badge ready hain, unhe pages me use karo.
-4. Real auth ke liye NextAuth ya apna API route jodo.
-5. Sab theek lagne par `next.config.mjs` me `reactStrictMode: true` kar do.
+- [ ] Deploy a live demo (Vercel + Neon) with a one-click demo login
+- [ ] Password reset backend (UI exists)
+- [ ] File attachments on tasks (schema exists, API pending)
+- [ ] Search, calendar / due-date view
+- [ ] Real-time board updates
+- [ ] Automated tests (Vitest for services, Playwright for key flows)

@@ -93,7 +93,7 @@ export default function BoardPage({ slug, projectId }: { slug: string; projectId
     if (!task) return;
     const position = computePosition(status, beforeId, id);
     const prev = qc.getQueryData<Task[]>(qk.tasks(projectId)) ?? tasks!;
-    setTasks((ts) => ts.map((t) => (t.id === id ? { ...t, status, position } : t)));
+    setTasks((ts) => (ts ?? []).map((t) => (t.id === id ? { ...t, status, position } : t)));
     try {
       await patch<Task>(`/tasks/${id}`, { status, position });
     } catch (e: any) {
@@ -108,16 +108,16 @@ export default function BoardPage({ slug, projectId }: { slug: string; projectId
     setNewTitle('');
     try {
       const t = await post<Task>(`/projects/${projectId}/tasks`, { title, status });
-      setTasks((ts) => [...ts, t]);
+      setTasks((ts) => [...(ts ?? []), t]);
       bumpTaskCount(+1);
     } catch (e: any) {
       toast({ msg: e.message ?? 'Could not add task.', err: true });
     }
   }
 
-  function onTaskChanged(updated: Task) { setTasks((ts) => ts.map((t) => (t.id === updated.id ? updated : t))); }
+  function onTaskChanged(updated: Task) { setTasks((ts) => (ts ?? []).map((t) => (t.id === updated.id ? updated : t))); }
   function onTaskDeleted(id: string) {
-    setTasks((ts) => ts.filter((t) => t.id !== id));
+    setTasks((ts) => (ts ?? []).filter((t) => t.id !== id));
     bumpTaskCount(-1);
     setOpenId(null);
   }
