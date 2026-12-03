@@ -79,4 +79,17 @@ test('signup, create a workspace and project, then add and move a task', async (
     const inProgress = page.getByRole('group', { name: 'In progress' });
     await expect(inProgress.getByRole('button', { name: new RegExp(taskTitle) })).toBeFocused();
   });
+  await test.step('open and close the task and the new-project dialog from the keyboard', async () => {
+    const card = page.getByRole('button', { name: new RegExp(taskTitle) });
+    await card.press('Enter');
+    const panel = page.getByRole('dialog', { name: `Task: ${taskTitle}` });
+    await expect(panel).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(panel).toBeHidden();
+    await expect(card).toBeFocused();
+
+    await page.locator('aside').getByRole('button', { name: 'New project' }).click();
+    await expect(page.getByRole('dialog', { name: 'Create project' })).toBeVisible();
+    await expect(page).toHaveURL(/\/projects$/);
+  });
 });

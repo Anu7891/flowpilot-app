@@ -5,6 +5,7 @@ import { ApiError } from './api';
 import { useWorkspace, useProjects, useMembers, useSession, useCreateProject, usePrefetchProject } from './hooks';
 import { Icon, initials, useToast } from './ui';
 import Tour, { type TourStep } from './Tour';
+import Modal from './Modal';
 
 const TOUR_STEPS: TourStep[] = [
   { anchor: 'switcher', title: 'Your workspace', body: 'Each workspace holds its own team, projects, and settings. Switch between them or create a new one from here.' },
@@ -154,9 +155,9 @@ export default function WorkspaceHome({ slug }: { slug: string }) {
       </div>
 
       {creating && (
-        <div className="modal-scrim" onClick={() => setCreating(false)}>
-          <form className="modal" onClick={(e) => e.stopPropagation()} onSubmit={createProject}>
-            <h3>Create project</h3>
+        <Modal onClose={() => setCreating(false)} labelledBy="h-ptitle">
+          <form onSubmit={createProject}>
+            <h3 id="h-ptitle">Create project</h3>
             <div style={{ display: 'flex', gap: 'var(--s-2)', alignItems: 'flex-end' }}>
               <div className="field" style={{ maxWidth: 90 }}>
                 <label htmlFor="h-picon">Icon</label>
@@ -172,7 +173,7 @@ export default function WorkspaceHome({ slug }: { slug: string }) {
               <button type="submit" className="btn btn-primary" disabled={saving || !pName.trim()}>{saving ? <><span className="spinner" /> Creating…</> : 'Create project'}</button>
             </div>
           </form>
-        </div>
+        </Modal>
       )}
 
       {tour && <Tour steps={TOUR_STEPS} onDone={endTour} />}

@@ -15,6 +15,7 @@ A multi-tenant project management app — workspaces, projects, a drag-and-drop 
 - **Projects & tasks** — kanban board with drag-and-drop ordering (or Alt + arrow keys), list and calendar views, status, priority, assignee, due date, estimates
 - **Comments & activity** — threaded task comments and a per-workspace activity log
 - **Notifications** — in-app notifications with mark-as-read
+- **Accessibility** — the board works from the keyboard, dialogs trap and restore focus, moves are announced to screen readers
 - **Onboarding** — 8-step guided setup after signup
 - **Design system** — custom design tokens as CSS variables (no UI framework), documented at `/design-system`
 
@@ -58,6 +59,7 @@ components/
   auth/            auth forms
   ui/              shared primitives (Button, Field, Badge)
 src/server/        backend layers (see above)
+src/shared/        pure logic used by the UI (board moves, calendar dates)
 prisma/            schema, migrations, seed data
 docs/              architecture and setup guides
 ```

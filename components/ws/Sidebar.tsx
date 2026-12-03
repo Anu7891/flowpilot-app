@@ -34,7 +34,7 @@ export default function Sidebar({ slug }: { slug: string }) {
 
         <div className="side-sec">
           <span>Projects</span>
-          <button title="New project" onClick={() => router.push(`/w/${slug}/projects`)}><Icon name="i-plus" /></button>
+          <button title="New project" aria-label="New project" onClick={() => router.push(`/w/${slug}/projects?new=1`)}><Icon name="i-plus" /></button>
         </div>
         {!projects && <div className="side-proj muted" style={{ fontSize: 12 }}>Loading…</div>}
         {projects?.length === 0 && <div className="muted" style={{ fontSize: 12.5, padding: '4px 10px' }}>No projects yet.</div>}

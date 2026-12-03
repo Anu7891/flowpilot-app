@@ -16,6 +16,8 @@ export function route<P = Record<string, string>>(fn: Handler<P>): Handler<P> {
     try {
       return await fn(req, ctx);
     } catch (e) {
+      // Next.js throws this during `next build` to mark a route as dynamic; it must reach Next.
+      if ((e as { digest?: unknown } | null)?.digest === 'DYNAMIC_SERVER_USAGE') throw e;
       if (e instanceof ZodError) {
         return NextResponse.json(
           { error: { code: 'VALIDATION_ERROR', message: 'Invalid input.', details: e.flatten() } },
