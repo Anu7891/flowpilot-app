@@ -39,7 +39,8 @@ test('signup, create a workspace and project, then add and move a task', async (
 
   await test.step('create a project', async () => {
     await page.goto(`/w/${slug}/projects`);
-    await page.getByRole('button', { name: 'New project' }).first().click();
+    // Scoped to <main>: the sidebar's "+" is also called "New project".
+    await page.getByRole('main').getByRole('button', { name: 'New project' }).first().click();
     await page.getByLabel('Name', { exact: true }).fill('Launch');
     await page.getByRole('button', { name: 'Create project' }).click();
     await expect(page).toHaveURL(/\/projects\/[a-z0-9]+$/);
