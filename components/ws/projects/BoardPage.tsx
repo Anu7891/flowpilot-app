@@ -8,9 +8,11 @@ import { Icon, initials, useToast } from '../ui';
 import Skeleton from '../Skeleton';
 import { PriorityPill, DueLabel, pos } from './shared';
 import TaskPanel from './TaskPanel';
+import CalendarView from './CalendarView';
+import { dueKey, keyToIso } from '@/src/shared/calendar';
 
 const GAP = 1024;
-type View = 'board' | 'list';
+type View = 'board' | 'list' | 'calendar';
 
 export default function BoardPage({ slug, projectId }: { slug: string; projectId: string }) {
   const router = useRouter();
@@ -115,6 +117,20 @@ export default function BoardPage({ slug, projectId }: { slug: string; projectId
     }
   }
 
+  async function reschedule(id: string, day: string | null) {
+    const task = tasks?.find((t) => t.id === id);
+    if (!task || (task.dueDate ? dueKey(task.dueDate) : null) === day) return;
+    const dueDate = day ? keyToIso(day) : null;
+    const setDue = (value: string | null) => setTasks((ts) => (ts ?? []).map((t) => (t.id === id ? { ...t, dueDate: value } : t)));
+    setDue(dueDate);
+    try {
+      await patch<Task>(`/tasks/${id}`, { dueDate });
+    } catch (e: any) {
+      setDue(task.dueDate); // roll back just this card
+      toast({ msg: e.message ?? 'Could not change the due date.', err: true });
+    }
+  }
+
   function onTaskChanged(updated: Task) { setTasks((ts) => (ts ?? []).map((t) => (t.id === updated.id ? updated : t))); }
   function onTaskDeleted(id: string) {
     setTasks((ts) => (ts ?? []).filter((t) => t.id !== id));
@@ -188,6 +204,7 @@ export default function BoardPage({ slug, projectId }: { slug: string; projectId
         <div className="view-toggle">
           <button className={view === 'list' ? 'on' : ''} title="List" onClick={() => setView('list')}><Icon name="i-inbox" /></button>
           <button className={view === 'board' ? 'on' : ''} title="Board" onClick={() => setView('board')}><Icon name="i-board" /></button>
+          <button className={view === 'calendar' ? 'on' : ''} title="Calendar" aria-label="Calendar view" onClick={() => setView('calendar')}><Icon name="i-cal" /></button>
         </div>
         <button className="btn btn-primary btn-sm" onClick={() => { setView('board'); setAddIn('BACKLOG'); setNewTitle(''); }}>
           <Icon name="i-plus" /> Add work item
@@ -253,6 +270,8 @@ export default function BoardPage({ slug, projectId }: { slug: string; projectId
               );
             })}
           </div>
+        ) : view === 'calendar' ? (
+          <CalendarView tasks={tasks} onOpen={setOpenId} onReschedule={reschedule} />
         ) : (
           <div className="list-view">
             {TASK_STATUSES.map((s) => {
