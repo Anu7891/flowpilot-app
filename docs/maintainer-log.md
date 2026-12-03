@@ -15,6 +15,12 @@ Newest entries at the top.
 
 ---
 
+## 2026-12-03 — pm (follow-up, owner asked in chat)
+
+**Done:** `DIRECT_URL` was required by `schema.prisma` but missing from `.env.example`, README and the setup guide; added.
+
+**Help chahiye:** owner is setting up Neon `.env`, then `npx prisma migrate status` / `migrate deploy`.
+
 ## 2026-12-03 — pm (PR 2)
 
 **Done:** Dialog focus (`components/ws/useDialogFocus.ts`: focus in, Tab trap, Escape, focus restore) for Modal and TaskPanel; task fields labelled. Sidebar "+" opens the create-project dialog. `route()` rethrows Next's DYNAMIC_SERVER_USAGE (clean build log; 133 tests). README.

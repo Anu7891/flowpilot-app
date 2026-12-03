@@ -74,7 +74,8 @@ npm install
 
 # 2. Configure environment
 cp .env.example .env
-#   - set DATABASE_URL (Neon connection string, or keep the Docker default)
+#   - set DATABASE_URL and DIRECT_URL (keep the Docker defaults, or use Neon:
+#     pooled string for DATABASE_URL, non-pooled for DIRECT_URL)
 #   - set AUTH_SECRET to a long random string:  openssl rand -hex 32
 
 # 3. (Docker only) start Postgres

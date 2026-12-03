@@ -42,8 +42,9 @@ Terminal me `node -v` chalao. Agar version dikhe (18+) to aage badho. Nahi dikhe
 **Option A — Neon (RECOMMENDED — kuch install nahi karna) ✅**
 1. https://neon.tech kholo → "Sign up" → Google se login (free, card nahi mangta)
 2. "Create project" dabao → naam do `flowpilot` → Create
-3. Jo **connection string** dikhe (`postgresql://...` se shuru hoti hai) use **copy** karo
-4. Project folder me `.env` file kholo aur `DATABASE_URL="..."` wali line me apni copied string paste kar do
+3. **Connect** button dabao. **Connection pooling ON** wali string (`postgresql://...` se shuru hoti hai) **copy** karo
+4. Project folder me `.env` file kholo (nahi hai to `.env.example` ki copy banao) aur `DATABASE_URL="..."` me paste karo
+5. Ab **Connection pooling OFF** karke dobara copy karo aur `DIRECT_URL="..."` me paste karo (migrations ke liye)
 
 **Option B — Docker (offline kaam karna ho to)**
 https://www.docker.com/products/docker-desktop install karo, open karo, phir Step 3 me `npm run db:up` chalana.
@@ -141,6 +142,8 @@ Response hamesha ek jaisa: success me `{"data": ...}`, error me `{"error": {"cod
 | Problem | Fix |
 |---------|-----|
 | `Can't reach database server` | Docker Desktop chalu hai? `npm run db:up` kiya? |
+| `Environment variable not found: DIRECT_URL` | `.env` me `DIRECT_URL` line add karo (Docker: `DATABASE_URL` jaisi hi) |
+| `scheme is not recognized` | URL `postgresql://` se shuru honi chahiye (`psql '` aur aakhri `'` hata do) |
 | `AUTH_SECRET missing` | `.env` file project root me honi chahiye (already bana di hai) |
 | Port 5432 busy | Koi aur Postgres chal raha hai — usse band karo ya docker-compose.yml me port badlo |
 | Migrate par red errors | `docker compose down -v` (data wipe) phir Step 4 se dobara |
