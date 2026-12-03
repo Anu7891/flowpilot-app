@@ -193,7 +193,7 @@ export default function Onboarding() {
                       <div className="field">
                         <label htmlFor="ws-url">Workspace URL</label>
                         <div className="url-wrap">
-                          <span className="url-pre">flowpilot.com/</span>
+                          <span className="url-pre">flowpilot.app/</span>
                           <input className="input" id="ws-url" placeholder="acme" spellCheck={false} value={wsUrl}
                             onChange={(e) => { setUrlTouched(true); setWsUrl(slugify(e.target.value)); }} />
                         </div>
@@ -221,7 +221,7 @@ export default function Onboarding() {
                     <div className="pv-card">
                       <div className="pv-head">
                         <span className="up-mark">{logoInitial}</span>
-                        <span><b>{nameOrDefault}</b><span>flowpilot.com/{urlOrDefault}</span></span>
+                        <span><b>{nameOrDefault}</b><span>flowpilot.app/{urlOrDefault}</span></span>
                       </div>
                       <div className="pv-rows">
                         <div className="pv-row"><span>Industry</span><span>{industry}</span></div>
@@ -403,7 +403,7 @@ export default function Onboarding() {
                 <h1>Your workspace is ready 🎉</h1>
                 <p className="sub" style={{ marginLeft: 'auto', marginRight: 'auto' }}>Nice work — that took you <b style={{ color: 'var(--text-1)' }}>{elapsed}</b>. Here's what you set up:</p>
                 <div className="sum-grid">
-                  <div className="sum"><div className="s-l">Workspace</div><b>{nameOrDefault}</b><span>flowpilot.com/{urlOrDefault}</span></div>
+                  <div className="sum"><div className="s-l">Workspace</div><b>{nameOrDefault}</b><span>flowpilot.app/{urlOrDefault}</span></div>
                   <div className="sum"><div className="s-l">Members invited</div><b>{invites.length}</b><span>invites sent</span></div>
                   <div className="sum"><div className="s-l">Goals selected</div><b>{goals.length}</b><span>{goals.length ? goals.slice(0, 3).join(', ') + (goals.length > 3 ? ` +${goals.length - 3}` : '') : 'None selected'}</span></div>
                   <div className="sum"><div className="s-l">Est. time saved</div><b>6.5 hrs</b><span>per sprint, per team</span></div>

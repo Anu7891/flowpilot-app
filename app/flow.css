@@ -440,7 +440,7 @@
 
 .pg-flow .seg-sm{display:flex; background:var(--bg-inset); border-radius:var(--r-sm); padding:2px; gap:2px}
 
-.pg-flow .seg-sm button{flex:1; height:28px; padding:0 8px; font-size:13px; font-weight:500; color:var(--text-2); border:none; background:transparent; border-radius:var(--r-xs); cursor:pointer; font-family:var(--font-sans); transition:all var(--dur-2) var(--ease)}
+.pg-flow .seg-sm button{flex:1 0 auto; white-space:nowrap; height:32px; padding:0 6px; font-size:13px; font-weight:500; color:var(--text-2); border:none; background:transparent; border-radius:var(--r-xs); cursor:pointer; font-family:var(--font-sans); transition:all var(--dur-2) var(--ease)}
 
 .pg-flow .seg-sm button.active{background:var(--bg-surface); color:var(--text-1); box-shadow:var(--shadow-xs)}
 
@@ -456,7 +456,7 @@
 
 .pg-flow .pv-head b{display:block; font-size:14px; font-weight:600; line-height:20px}
 
-.pg-flow .pv-head span{font-size:11px; color:var(--text-3); font-family:var(--font-mono)}
+.pg-flow .pv-head b + span{display:block; font-size:11px; color:var(--text-3); font-family:var(--font-mono)}
 
 .pg-flow .pv-rows{border-top:1px solid var(--border); padding:10px 14px; display:flex; flex-direction:column; gap:6px; font-size:12px; color:var(--text-2)}
 

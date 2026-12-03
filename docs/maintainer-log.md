@@ -15,6 +15,12 @@ Newest entries at the top.
 
 ---
 
+## 2026-12-03 — pm (follow-up 2, owner asked in chat)
+
+**Done:** Onboarding workspace step: team-size labels no longer wrap, preview card name no longer inherits the grey mono style, URL shows `flowpilot.app/`. Owner's local setup: Neon connected, signup failed on missing `AUTH_SECRET`, now fixed (reached onboarding).
+
+---
+
 ## 2026-12-03 — pm (follow-up, owner asked in chat)
 
 **Done:** `DIRECT_URL` was required by `schema.prisma` but missing from `.env.example`, README and the setup guide; added.
