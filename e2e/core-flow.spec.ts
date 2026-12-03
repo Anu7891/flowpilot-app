@@ -69,4 +69,14 @@ test('signup, create a workspace and project, then add and move a task', async (
     await expect(todo.getByText(taskTitle)).toBeVisible();
     await expect(backlog.getByText(taskTitle)).toHaveCount(0);
   });
+
+  await test.step('move it with the keyboard', async () => {
+    const card = todo.getByRole('button', { name: new RegExp(taskTitle) });
+    await card.focus();
+    const moved = saved(page, 'PATCH', /\/tasks\/[^/]+$/);
+    await card.press('Alt+ArrowRight');
+    await moved;
+    const inProgress = page.getByRole('group', { name: 'In progress' });
+    await expect(inProgress.getByRole('button', { name: new RegExp(taskTitle) })).toBeFocused();
+  });
 });

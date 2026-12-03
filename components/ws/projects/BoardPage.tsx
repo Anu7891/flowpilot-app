@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import { patch, post, TASK_STATUSES, type Task, type TaskStatus } from '../api';
@@ -10,6 +10,7 @@ import { PriorityPill, DueLabel, pos } from './shared';
 import TaskPanel from './TaskPanel';
 import CalendarView from './CalendarView';
 import { dueKey, keyToIso } from '@/src/shared/calendar';
+import { isMoveKey, keyboardMove } from '@/src/shared/board';
 
 const GAP = 1024;
 type View = 'board' | 'list' | 'calendar';
@@ -62,6 +63,16 @@ export default function BoardPage({ slug, projectId }: { slug: string; projectId
     return map;
   }, [tasks]);
 
+  // A moved card is re-created or re-inserted in the DOM, which drops focus;
+  // remember it and focus it again once the new order has rendered.
+  const refocusId = useRef<string | null>(null);
+  const [announcement, setAnnouncement] = useState('');
+  useEffect(() => {
+    if (!refocusId.current) return;
+    document.querySelector<HTMLElement>(`[data-task-id="${refocusId.current}"]`)?.focus();
+    refocusId.current = null;
+  }, [byStatus]);
+
   const openTask = tasks?.find((t) => t.id === openId) ?? null;
 
   const computePosition = useCallback((status: TaskStatus, beforeId: string | null, draggedId: string) => {
@@ -84,11 +95,30 @@ export default function BoardPage({ slug, projectId }: { slug: string; projectId
     return tgtIdx === curIdx;
   }, [tasks]);
 
-  async function move(status: TaskStatus, beforeId: string | null) {
+  function dropCard(status: TaskStatus, beforeId: string | null) {
     const id = dragId.current;
     dragId.current = null;
     setDrop(null);
-    if (!id || beforeId === id) return;
+    if (id) move(id, status, beforeId);
+  }
+
+  /** Enter/Space opens a card; Alt + arrow keys move it. */
+  function onCardKeyDown(e: KeyboardEvent, task: Task) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpenId(task.id); return; }
+    if (view !== 'board' || !e.altKey || !isMoveKey(e.key)) return;
+    e.preventDefault(); // Alt+Left would otherwise navigate back
+    if (e.repeat) return; // one write per key press
+    const columns = TASK_STATUSES.map((s) => ({ status: s.key, ids: byStatus.get(s.key)!.map((t) => t.id) }));
+    const next = keyboardMove(columns, task.id, e.key);
+    if (!next) return;
+    refocusId.current = task.id;
+    const column = TASK_STATUSES.find((s) => s.key === next.status)!.label;
+    setAnnouncement(`Moved ${task.title} to ${column}, position ${next.place} of ${next.total}.`);
+    move(task.id, next.status, next.beforeId);
+  }
+
+  async function move(id: string, status: TaskStatus, beforeId: string | null) {
+    if (beforeId === id) return;
     // Guard: dropping in the same slot changes nothing — no API call. (Keeps writes to real moves only.)
     if (isNoop(status, beforeId, id)) return;
     const task = tasks?.find((t) => t.id === id);
@@ -99,7 +129,8 @@ export default function BoardPage({ slug, projectId }: { slug: string; projectId
     try {
       await patch<Task>(`/tasks/${id}`, { status, position });
     } catch (e: any) {
-      qc.setQueryData(qk.tasks(projectId), prev); // rollback to pre-drag snapshot
+      qc.setQueryData(qk.tasks(projectId), prev); // rollback to pre-move snapshot
+      setAnnouncement('The move was undone.');
       toast({ msg: e.message ?? 'Could not move task.', err: true });
     }
   }
@@ -157,8 +188,12 @@ export default function BoardPage({ slug, projectId }: { slug: string; projectId
   }
 
   if (error) {
-    return <div className="page"><div className="center-state"><Icon name="i-warn" className="ic" /><h2>Board unavailable</h2><p>{error}</p>
-      <button className="btn btn-secondary" onClick={() => router.push(`/w/${slug}/projects`)}>Back to projects</button></div></div>;
+    const retry = () => { projectQuery.refetch(); tasksQuery.refetch(); };
+    return <div className="page"><div className="center-state" role="alert"><Icon name="i-warn" className="ic" /><h2>Board unavailable</h2><p>{error}</p>
+      <div style={{ display: 'flex', gap: 8, justifyContent: 'center' }}>
+        <button className="btn btn-primary" onClick={retry}>Try again</button>
+        <button className="btn btn-secondary" onClick={() => router.push(`/w/${slug}/projects`)}>Back to projects</button>
+      </div></div></div>;
   }
   if (!project || !tasks) {
     // Skeleton board — mirrors the real layout so there's no jarring swap on load.
@@ -204,14 +239,17 @@ export default function BoardPage({ slug, projectId }: { slug: string; projectId
         </div>
         <span style={{ flex: 1 }} />
         <div className="view-toggle">
-          <button className={view === 'list' ? 'on' : ''} title="List" onClick={() => setView('list')}><Icon name="i-inbox" /></button>
-          <button className={view === 'board' ? 'on' : ''} title="Board" onClick={() => setView('board')}><Icon name="i-board" /></button>
-          <button className={view === 'calendar' ? 'on' : ''} title="Calendar" aria-label="Calendar view" onClick={() => setView('calendar')}><Icon name="i-cal" /></button>
+          <button className={view === 'list' ? 'on' : ''} title="List" aria-label="List view" aria-pressed={view === 'list'} onClick={() => setView('list')}><Icon name="i-inbox" /></button>
+          <button className={view === 'board' ? 'on' : ''} title="Board" aria-label="Board view" aria-pressed={view === 'board'} onClick={() => setView('board')}><Icon name="i-board" /></button>
+          <button className={view === 'calendar' ? 'on' : ''} title="Calendar" aria-label="Calendar view" aria-pressed={view === 'calendar'} onClick={() => setView('calendar')}><Icon name="i-cal" /></button>
         </div>
         <button className="btn btn-primary btn-sm" onClick={() => { setView('board'); setAddIn('BACKLOG'); setNewTitle(''); }}>
           <Icon name="i-plus" /> Add work item
         </button>
       </div>
+
+      <p id="board-keys" className="sr-only">Press Enter to open. Hold Alt and press an arrow key to move the card.</p>
+      <p className="sr-only" role="status">{announcement}</p>
 
       <div className="board-wrap">
         {view === 'board' ? (
@@ -226,13 +264,13 @@ export default function BoardPage({ slug, projectId }: { slug: string; projectId
                   aria-label={s.label}
                   className={`col ${isDropCol && drop?.beforeId == null ? 'drop' : ''}`}
                   onDragOver={(e) => { if (dragId.current) { e.preventDefault(); setDrop({ status: s.key, beforeId: null }); } }}
-                  onDrop={(e) => { e.preventDefault(); move(s.key, drop?.status === s.key ? drop.beforeId : null); }}
+                  onDrop={(e) => { e.preventDefault(); dropCard(s.key, drop?.status === s.key ? drop.beforeId : null); }}
                 >
                   <div className="col-head">
                     <span className={`dot st-${s.key}`} />
                     <span className="t">{s.label}</span>
                     <span className="n">{list.length}</span>
-                    <button className="add" title="Add task" onClick={() => { setAddIn(s.key); setNewTitle(''); }}><Icon name="i-plus" /></button>
+                    <button className="add" title="Add task" aria-label={`Add task to ${s.label}`} onClick={() => { setAddIn(s.key); setNewTitle(''); }}><Icon name="i-plus" /></button>
                   </div>
                   <div className="col-body">
                     {addIn === s.key && renderAddBox(s.key)}
@@ -241,6 +279,11 @@ export default function BoardPage({ slug, projectId }: { slug: string; projectId
                         key={t.id}
                         className={`task-card ${dragId.current === t.id ? 'dragging' : ''}`}
                         draggable
+                        tabIndex={0}
+                        role="button"
+                        data-task-id={t.id}
+                        aria-describedby="board-keys"
+                        onKeyDown={(e) => onCardKeyDown(e, t)}
                         onDragStart={(e) => { dragId.current = t.id; e.dataTransfer.setData('text/plain', t.id); }}
                         onDragEnd={() => { dragId.current = null; setDrop(null); }}
                         onDragOver={(e) => { if (dragId.current) { e.preventDefault(); e.stopPropagation(); setDrop({ status: s.key, beforeId: t.id }); } }}
@@ -284,7 +327,7 @@ export default function BoardPage({ slug, projectId }: { slug: string; projectId
                 <div key={s.key}>
                   <div className="list-group-head"><span className={`dot st-${s.key}`} /> {s.label} <span className="n">{list.length}</span></div>
                   {list.map((t) => (
-                    <div key={t.id} className="list-row" onClick={() => setOpenId(t.id)}>
+                    <div key={t.id} className="list-row" tabIndex={0} role="button" onClick={() => setOpenId(t.id)} onKeyDown={(e) => onCardKeyDown(e, t)}>
                       <span className={`dot st-${t.status}`} />
                       <span className="tt">{t.title}</span>
                       <PriorityPill priority={t.priority} />
