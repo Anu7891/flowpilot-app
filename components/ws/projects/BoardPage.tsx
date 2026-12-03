@@ -138,7 +138,9 @@ export default function BoardPage({ slug, projectId }: { slug: string; projectId
     setOpenId(null);
   }
 
-  function AddBox({ status }: { status: TaskStatus }) {
+  // A plain render function, not a nested component: a component declared here
+  // would be a new type on every render, remounting the textarea per keystroke.
+  function renderAddBox(status: TaskStatus) {
     return (
       <textarea
         className="input" autoFocus placeholder="Task title — Enter to add, Esc to cancel"
@@ -220,6 +222,8 @@ export default function BoardPage({ slug, projectId }: { slug: string; projectId
               return (
                 <div
                   key={s.key}
+                  role="group"
+                  aria-label={s.label}
                   className={`col ${isDropCol && drop?.beforeId == null ? 'drop' : ''}`}
                   onDragOver={(e) => { if (dragId.current) { e.preventDefault(); setDrop({ status: s.key, beforeId: null }); } }}
                   onDrop={(e) => { e.preventDefault(); move(s.key, drop?.status === s.key ? drop.beforeId : null); }}
@@ -231,13 +235,13 @@ export default function BoardPage({ slug, projectId }: { slug: string; projectId
                     <button className="add" title="Add task" onClick={() => { setAddIn(s.key); setNewTitle(''); }}><Icon name="i-plus" /></button>
                   </div>
                   <div className="col-body">
-                    {addIn === s.key && <AddBox status={s.key} />}
+                    {addIn === s.key && renderAddBox(s.key)}
                     {list.map((t) => (
                       <div
                         key={t.id}
                         className={`task-card ${dragId.current === t.id ? 'dragging' : ''}`}
                         draggable
-                        onDragStart={() => { dragId.current = t.id; }}
+                        onDragStart={(e) => { dragId.current = t.id; e.dataTransfer.setData('text/plain', t.id); }}
                         onDragEnd={() => { dragId.current = null; setDrop(null); }}
                         onDragOver={(e) => { if (dragId.current) { e.preventDefault(); e.stopPropagation(); setDrop({ status: s.key, beforeId: t.id }); } }}
                         onClick={() => setOpenId(t.id)}
@@ -289,7 +293,7 @@ export default function BoardPage({ slug, projectId }: { slug: string; projectId
                     </div>
                   ))}
                   {addIn === s.key
-                    ? <div style={{ padding: 10 }}><AddBox status={s.key} /></div>
+                    ? <div style={{ padding: 10 }}>{renderAddBox(s.key)}</div>
                     : <button className="list-add" onClick={() => { setAddIn(s.key); setNewTitle(''); }}><Icon name="i-plus" /> New work item</button>}
                 </div>
               );
