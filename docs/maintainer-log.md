@@ -9,11 +9,19 @@ Newest entries at the top.
 2. [x] Service tests with a mocked/fake repository layer — PR #16 (task, workspace, auth)
 3. [x] Password reset backend (token model, request/reset routes, `sendEmail()` abstraction that logs in dev)
 4. [x] Search across tasks and projects in a workspace
-5. [ ] Calendar / due-date view
+5. [x] Calendar / due-date view
 6. [ ] Playwright E2E (signup → workspace → project → task) with Postgres in CI
 7. [ ] Accessibility & UX polish, README improvements
 
 ---
+
+## 2026-12-03 — am (PR 1)
+
+**Done:** Calendar view on the project page (third view toggle): month grid, drag to reschedule or clear a date, overdue highlight, "No due date" tray. Date logic in `src/shared/calendar.ts` (9 tests, 126 total). Fixed `DueLabel` showing the previous day west of UTC. UI checked in Chromium with mocked API. Uses the board's task query (max 200 tasks per project).
+
+**PR:** this PR. **Help chahiye:** the 2026-12-02 password-reset migration still needs running on the real DB, if not done yet.
+
+**Next:** item 6 — Playwright e2e with a Postgres service container.
 
 ## 2026-12-02 — night (run 2)
 
