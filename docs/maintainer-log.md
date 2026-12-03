@@ -19,9 +19,9 @@ Newest entries at the top.
 
 **Done:** Playwright e2e (`e2e/core-flow.spec.ts`: signup → onboarding → project → add + drag task) in a new CI `e2e` job with a Postgres 16 service. It runs only in CI here (the sandbox can't download Prisma query engines). Fixed a real bug: typing in the board's "add task" box came out reversed (component declared inside render remounted the textarea). Board columns got `role="group"` labels.
 
-**PR:** this PR.
+**PR:** #20 (CI green).
 
-**Next:** item 7 — a11y/UX polish (board keyboard nav, focus states, empty/error states). Also: `route()` in `src/server/utils/http` logs Next's "Dynamic server usage" error during `npm run build`; it should rethrow it.
+**Next:** item 7 — a11y/UX polish (board keyboard nav, focus states, empty/error states). Also: `route()` in `src/server/utils/http` logs Next's "Dynamic server usage" error during `npm run build`; it should rethrow it. Sidebar "+ New project" only navigates to the Projects page; it should open the create dialog.
 
 ## 2026-12-03 — am (PR 1)
 
