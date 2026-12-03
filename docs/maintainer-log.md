@@ -10,16 +10,24 @@ Newest entries at the top.
 3. [x] Password reset backend (token model, request/reset routes, `sendEmail()` abstraction that logs in dev)
 4. [x] Search across tasks and projects in a workspace
 5. [x] Calendar / due-date view
-6. [ ] Playwright E2E (signup → workspace → project → task) with Postgres in CI
+6. [x] Playwright E2E (signup → workspace → project → task) with Postgres in CI
 7. [ ] Accessibility & UX polish, README improvements
 
 ---
+
+## 2026-12-03 — am (PR 2)
+
+**Done:** Playwright e2e (`e2e/core-flow.spec.ts`: signup → onboarding → project → add + drag task) in a new CI `e2e` job with a Postgres 16 service. It runs only in CI here (the sandbox can't download Prisma query engines). Fixed a real bug: typing in the board's "add task" box came out reversed (component declared inside render remounted the textarea). Board columns got `role="group"` labels.
+
+**PR:** this PR.
+
+**Next:** item 7 — a11y/UX polish (board keyboard nav, focus states, empty/error states). Also: `route()` in `src/server/utils/http` logs Next's "Dynamic server usage" error during `npm run build`; it should rethrow it.
 
 ## 2026-12-03 — am (PR 1)
 
 **Done:** Calendar view on the project page (third view toggle): month grid, drag to reschedule or clear a date, overdue highlight, "No due date" tray. Date logic in `src/shared/calendar.ts` (9 tests, 126 total). Fixed `DueLabel` showing the previous day west of UTC. UI checked in Chromium with mocked API. Uses the board's task query (max 200 tasks per project).
 
-**PR:** this PR. **Help chahiye:** the 2026-12-02 password-reset migration still needs running on the real DB, if not done yet.
+**PR:** #19 (merged). **Help chahiye:** the 2026-12-02 password-reset migration still needs running on the real DB, if not done yet.
 
 **Next:** item 6 — Playwright e2e with a Postgres service container.
 

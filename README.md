@@ -100,6 +100,7 @@ On Windows you can instead double-click `SETUP.bat` the first time and `START.ba
 | `npm run typecheck` | Type-check the whole project |
 | `npm test` | Run unit tests (Vitest) once |
 | `npm run test:watch` | Re-run tests on every file save |
+| `npm run test:e2e` | Browser test of the core flow (Playwright; needs a migrated database and `npm run build` first) |
 | `npm run db:up` | Start local Postgres in Docker |
 | `npm run db:migrate` | Apply migrations (dev) |
 | `npm run db:seed` | Load demo data |
@@ -108,10 +109,10 @@ On Windows you can instead double-click `SETUP.bat` the first time and `START.ba
 ## Roadmap
 
 - [ ] Deploy a live demo (Vercel + Neon) with a one-click demo login
-- [ ] Password reset backend (UI exists)
+- [x] Password reset backend (email delivery still needs a provider)
 - [ ] File attachments on tasks (schema exists, API pending)
-- [ ] Search, calendar / due-date view
+- [x] Search, calendar / due-date view
 - [ ] Real-time board updates
 - [x] Unit tests for permissions, utils and validators (Vitest, runs in CI)
 - [x] Service tests with a fake repository layer (task, workspace, auth)
-- [ ] End-to-end tests (Playwright) for key flows
+- [x] End-to-end test (Playwright) for the core flow, runs in CI with Postgres

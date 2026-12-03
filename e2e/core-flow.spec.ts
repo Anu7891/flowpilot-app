@@ -1,0 +1,71 @@
+import { expect, test, type Page } from '@playwright/test';
+
+/** Resolves once the API has answered a write, so a reload can't race it. */
+const saved = (page: Page, method: string, path: RegExp) =>
+  page.waitForResponse((r) => r.request().method() === method && path.test(new URL(r.url()).pathname) && r.ok());
+
+test('signup, create a workspace and project, then add and move a task', async ({ page }) => {
+  const run = Date.now().toString(36);
+  const workspace = `E2E ${run}`;
+  const slug = `e2e-${run}`;
+  const taskTitle = 'Write the release notes';
+
+  await test.step('sign up', async () => {
+    await page.goto('/signup');
+    await page.getByLabel('Full name').fill('Test Pilot');
+    await page.getByLabel('Work email').fill(`pilot-${run}@example.com`);
+    await page.getByLabel('Password', { exact: true }).fill('Sup3r-secret-pass');
+    await page.getByLabel('Confirm password').fill('Sup3r-secret-pass');
+    await page.locator('label.check .box').click(); // the real checkbox is visually hidden
+    await page.getByRole('button', { name: 'Create account' }).click();
+    await expect(page).toHaveURL(/\/onboarding/);
+  });
+
+  await test.step('create a workspace through onboarding', async () => {
+    const next = page.getByRole('button', { name: 'Continue', exact: true });
+    await next.click();
+    await page.getByLabel('Workspace name').fill(workspace);
+    await expect(page.getByLabel('Workspace URL')).toHaveValue(slug);
+    await next.click();
+    await page.getByRole('button', { name: 'Skip for now' }).click();
+    for (const heading of [/describes your role/, /want to do with FlowPilot/, /Make it yours/]) {
+      await expect(page.getByRole('heading', { name: heading })).toBeVisible();
+      await next.click();
+    }
+    await page.getByRole('button', { name: 'Finish setup' }).click();
+    await page.getByRole('button', { name: 'Go to dashboard' }).click();
+    await expect(page).toHaveURL(new RegExp(`/w/${slug}$`));
+  });
+
+  await test.step('create a project', async () => {
+    await page.goto(`/w/${slug}/projects`);
+    await page.getByRole('button', { name: 'New project' }).first().click();
+    await page.getByLabel('Name', { exact: true }).fill('Launch');
+    await page.getByRole('button', { name: 'Create project' }).click();
+    await expect(page).toHaveURL(/\/projects\/[a-z0-9]+$/);
+  });
+
+  const backlog = page.getByRole('group', { name: 'Backlog' });
+  const todo = page.getByRole('group', { name: 'To do' });
+
+  await test.step('add a task by typing', async () => {
+    await page.getByRole('button', { name: 'Add work item' }).click();
+    const box = page.getByPlaceholder(/Task title/);
+    await box.pressSequentially(taskTitle); // real keystrokes, not fill()
+    await expect(box).toHaveValue(taskTitle);
+    const created = saved(page, 'POST', /\/tasks$/);
+    await box.press('Enter');
+    await created;
+    await box.press('Escape');
+    await expect(backlog.getByText(taskTitle)).toBeVisible();
+  });
+
+  await test.step('drag it to To do and check it persisted', async () => {
+    const moved = saved(page, 'PATCH', /\/tasks\/[^/]+$/);
+    await backlog.getByText(taskTitle).dragTo(todo);
+    await moved;
+    await page.reload();
+    await expect(todo.getByText(taskTitle)).toBeVisible();
+    await expect(backlog.getByText(taskTitle)).toHaveCount(0);
+  });
+});
