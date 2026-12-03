@@ -1,11 +1,11 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useProjects, useCreateProject, usePrefetchProject } from '../hooks';
 import Modal from '../Modal';
 import { Icon, useToast } from '../ui';
 
-export default function ProjectsPage({ slug }: { slug: string }) {
+export default function ProjectsPage({ slug, openCreate = false }: { slug: string; openCreate?: boolean }) {
   const router = useRouter();
   const toast = useToast();
   const projectsQuery = useProjects(slug);
@@ -22,6 +22,13 @@ export default function ProjectsPage({ slug }: { slug: string }) {
   const [icon, setIcon] = useState('');
   const [desc, setDesc] = useState('');
   const saving = createMut.isPending;
+
+  // `?new=1` (the sidebar's "+") opens the dialog; drop the flag so it works again.
+  useEffect(() => {
+    if (!openCreate) return;
+    setCreating(true);
+    router.replace(`/w/${slug}/projects`);
+  }, [openCreate, router, slug]);
 
   function create(e: React.FormEvent) {
     e.preventDefault();

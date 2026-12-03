@@ -11,9 +11,17 @@ Newest entries at the top.
 4. [x] Search across tasks and projects in a workspace
 5. [x] Calendar / due-date view
 6. [x] Playwright E2E (signup → workspace → project → task) with Postgres in CI
-7. [ ] Accessibility & UX polish, README improvements
+7. [x] Accessibility & UX polish, README improvements — PR #21, #22
 
 ---
+
+## 2026-12-03 — pm (PR 2)
+
+**Done:** Dialog focus (`components/ws/useDialogFocus.ts`: focus in, Tab trap, Escape, focus restore) for Modal and TaskPanel; task fields labelled. Sidebar "+" opens the create-project dialog. `route()` rethrows Next's DYNAMIC_SERVER_USAGE (clean build log; 133 tests). README.
+
+**PR:** #22. **Help chahiye:** password-reset migration on the real DB, if not done yet.
+
+**Next:** backlog 1-7 done. Own improvements: tests for project/comment/invitation services; pagination beyond 200 tasks per project; file attachments API needs a storage decision (skip).
 
 ## 2026-12-03 — pm (PR 1)
 
