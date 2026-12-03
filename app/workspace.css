@@ -417,3 +417,7 @@
 .pg-ws .cal-unscheduled p{font-size:13px; margin:0}
 .pg-ws .cal-unscheduled .list{display:flex; flex-wrap:wrap; gap:6px}
 .pg-ws .cal-unscheduled .cal-chip{max-width:240px}
+
+/* Keyboard focus on cards and rows: drawn inside so scroll containers can't clip it. */
+.pg-ws .task-card:focus-visible,.pg-ws .list-row:focus-visible{outline:2px solid var(--accent-500); outline-offset:-2px}
+.pg-ws .sr-only{position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}

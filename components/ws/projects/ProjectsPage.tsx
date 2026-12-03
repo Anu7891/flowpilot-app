@@ -50,7 +50,12 @@ export default function ProjectsPage({ slug }: { slug: string }) {
         <button className="btn btn-primary" onClick={() => setCreating(true)}><Icon name="i-plus" /> New project</button>
       </div>
 
-      {error && <div className="center-state"><Icon name="i-warn" className="ic" /><h2>Couldn’t load projects</h2><p>{error}</p></div>}
+      {error && (
+        <div className="center-state" role="alert">
+          <Icon name="i-warn" className="ic" /><h2>Couldn’t load projects</h2><p>{error}</p>
+          <button className="btn btn-primary" onClick={() => projectsQuery.refetch()}>Try again</button>
+        </div>
+      )}
 
       {!error && (
         <div className="proj-grid">

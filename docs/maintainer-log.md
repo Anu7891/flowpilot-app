@@ -15,6 +15,14 @@ Newest entries at the top.
 
 ---
 
+## 2026-12-03 — pm (PR 1)
+
+**Done:** Board keyboard support: cards/list rows are focusable (Enter/Space opens, Alt+arrows move, focus follows, screen-reader announcement). Rules in `src/shared/board.ts` (5 tests, 131 total) + an e2e step. Visible focus rings, labelled view toggle/add buttons, "Try again" on board and projects error states.
+
+**PR:** #21
+
+**Next:** item 7 rest — Modal/TaskPanel focus management, sidebar "+ New project" opens dialog, `route()` dynamic-server error, README.
+
 ## 2026-12-03 — am (PR 2)
 
 **Done:** Playwright e2e (`e2e/core-flow.spec.ts`: signup → onboarding → project → add + drag task) in a new CI `e2e` job with a Postgres 16 service. It runs only in CI here (the sandbox can't download Prisma query engines). Fixed a real bug: typing in the board's "add task" box came out reversed (component declared inside render remounted the textarea). Board columns got `role="group"` labels.

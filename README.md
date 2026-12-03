@@ -12,7 +12,7 @@ A multi-tenant project management app — workspaces, projects, a drag-and-drop 
 - **Workspaces** — create and switch between workspaces, each with its own URL (`/w/[slug]`), settings and members
 - **Roles & permissions** — Owner / Admin / Member / Guest, enforced on the server by a central permission matrix
 - **Invitations** — invite by email, accept / reject / resend / revoke
-- **Projects & tasks** — kanban board with drag-and-drop ordering, list view, status, priority, assignee, due date, estimates
+- **Projects & tasks** — kanban board with drag-and-drop ordering (or Alt + arrow keys), list and calendar views, status, priority, assignee, due date, estimates
 - **Comments & activity** — threaded task comments and a per-workspace activity log
 - **Notifications** — in-app notifications with mark-as-read
 - **Onboarding** — 8-step guided setup after signup
