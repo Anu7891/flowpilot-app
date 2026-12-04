@@ -13,6 +13,10 @@ import type { Actor } from '../types/context';
 import type { CreateInvitationDto } from '../validators/invitation.schema';
 
 const EXPIRY_DAYS = 7;
+/** Archived workspaces are parked: no new people until someone unarchives them. */
+function assertNotArchived(workspace: { archivedAt?: Date | null }) {
+  if (workspace.archivedAt) throw conflict('This workspace is archived. Ask an owner or admin to unarchive it first.');
+}
 const newToken = () => randomBytes(32).toString('base64url');
 const expiry = () => new Date(Date.now() + EXPIRY_DAYS * 86_400_000);
 export const inviteUrl = (token: string) => `/invite/${token}`;
@@ -37,6 +41,7 @@ export const invitationService = {
   async create(actor: Actor, slug: string, dto: CreateInvitationDto) {
     const { workspace, ctx } = await workspaceService.resolveMember(actor, slug);
     requirePermission(ctx.role, 'manage_members');
+    assertNotArchived(workspace);
     if (!allowRequest(`invite:${workspace.id}`, 20, 3_600_000)) throw rateLimited();
 
     const invitee = await userRepo.findByEmail(dto.email);
@@ -67,6 +72,7 @@ export const invitationService = {
       status: effectiveStatus(inv),
       email: inv.email,
       role: inv.role,
+      archived: !!inv.workspace.archivedAt,
       invitedBy: inv.inviter?.name ?? 'A teammate',
       workspace: { name: inv.workspace.name, slug: inv.workspace.slug, logo: inv.workspace.logo, color: inv.workspace.color, icon: inv.workspace.icon },
     };
@@ -81,6 +87,7 @@ export const invitationService = {
     if (user.email !== inv.email) {
       throw forbidden(`This invitation was sent to ${inv.email}. Sign in with that email to accept it.`);
     }
+    assertNotArchived(inv.workspace);
     if (await memberRepo.find(inv.workspaceId, actor.userId)) {
       await invitationRepo.setStatus(inv.id, 'ACCEPTED');
       return { workspaceSlug: inv.workspace.slug, alreadyMember: true };
@@ -117,6 +124,7 @@ export const invitationService = {
   async resend(actor: Actor, slug: string, invitationId: string) {
     const { workspace, ctx } = await workspaceService.resolveMember(actor, slug);
     requirePermission(ctx.role, 'manage_members');
+    assertNotArchived(workspace);
     if (!allowRequest(`invite:${workspace.id}`, 20, 3_600_000)) throw rateLimited();
     const inv = await invitationRepo.findById(invitationId);
     if (!inv || inv.workspaceId !== workspace.id) throw notFound('Invitation');

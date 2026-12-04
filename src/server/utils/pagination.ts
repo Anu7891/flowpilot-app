@@ -9,7 +9,8 @@ export function decodeCursor(raw: string | null | undefined): Cursor | null {
   if (!raw) return null;
   try {
     const parsed = JSON.parse(Buffer.from(raw, 'base64url').toString('utf8')) as Cursor;
-    return typeof parsed.createdAt === 'string' && typeof parsed.id === 'string' ? parsed : null;
+    const valid = typeof parsed.id === 'string' && typeof parsed.createdAt === 'string' && !Number.isNaN(Date.parse(parsed.createdAt));
+    return valid ? parsed : null;
   } catch {
     return null;
   }

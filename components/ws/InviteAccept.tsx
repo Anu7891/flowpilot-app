@@ -6,7 +6,7 @@ import { Icon, initials, ToastProvider, useToast } from './ui';
 
 type Preview = {
   status: 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'EXPIRED' | 'REVOKED';
-  email: string; role: string; invitedBy: string;
+  email: string; role: string; invitedBy: string; archived: boolean;
   workspace: { name: string; slug: string; logo: string | null; color: string | null; icon: string | null };
 };
 
@@ -66,12 +66,16 @@ function Inner({ token }: { token: string }) {
       <h2>Join {w.name}</h2>
       <p><strong>{preview.invitedBy}</strong> invited <strong>{preview.email}</strong> to join as {preview.role.toLowerCase()}.</p>
 
+      {active && preview.archived && (
+        <p className="muted">This workspace is archived, so you can’t join it right now. Ask {preview.invitedBy} to unarchive it.</p>
+      )}
+
       {active ? (
         <div style={{ display: 'flex', gap: 10, justifyContent: 'center', marginTop: 'var(--s-1)' }}>
           <button className="btn btn-secondary" disabled={busy !== null} onClick={reject}>
             {busy === 'reject' ? <><span className="spinner" /> …</> : 'Decline'}
           </button>
-          <button className="btn btn-primary" disabled={busy !== null} onClick={accept}>
+          <button className="btn btn-primary" disabled={busy !== null || preview.archived} onClick={accept}>
             {busy === 'accept' ? <><span className="spinner" /> Joining…</> : <><Icon name="i-check" /> Accept invite</>}
           </button>
         </div>
