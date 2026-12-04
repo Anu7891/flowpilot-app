@@ -22,6 +22,10 @@ export function setMember(workspaceId: string, userId: string, role: WorkspaceRo
   members.set(key(workspaceId, userId), role);
 }
 
+const deletedWorkspaces = new Set<string>();
+/** Soft-delete a workspace as far as the membership guard is concerned. */
+export const markWorkspaceDeleted = (workspaceId: string) => void deletedWorkspaces.add(workspaceId);
+
 const findMembership = (workspaceId: string, userId: string) => {
   const role = members.get(key(workspaceId, userId));
   return role ? { id: `m_${workspaceId}_${userId}`, role, userId } : null;
@@ -71,8 +75,27 @@ export const memberRepo = {
 
 export const userRepo = {
   findByEmail: vi.fn(),
+  findSessionById: vi.fn(),
   create: vi.fn(),
   touchActivity: vi.fn(),
+};
+
+export const commentRepo = {
+  listByTask: vi.fn(),
+  findLiveById: vi.fn(),
+  create: vi.fn(),
+  update: vi.fn(),
+  softDelete: vi.fn(),
+};
+
+export const invitationRepo = {
+  listByWorkspace: vi.fn(),
+  findPending: vi.fn(),
+  findById: vi.fn(),
+  findByToken: vi.fn(),
+  create: vi.fn(),
+  setStatus: vi.fn(),
+  refresh: vi.fn(),
 };
 
 export const searchRepo = { projects: vi.fn(), tasks: vi.fn() };
@@ -82,15 +105,18 @@ export const notificationRepo = { create: vi.fn(), createMany: vi.fn() };
 /** Wipe all state and recorded calls, then reinstall the default behaviours. Call in `beforeEach`. */
 export function resetFakes() {
   members.clear();
+  deletedWorkspaces.clear();
   vi.resetAllMocks();
   prismaMock.workspaceMember.findUnique.mockImplementation(async ({ where }: MembershipWhere) => {
     const m = findMembership(where.workspaceId_userId.workspaceId, where.workspaceId_userId.userId);
-    return m ? { role: m.role } : null;
+    const deletedAt = deletedWorkspaces.has(where.workspaceId_userId.workspaceId) ? new Date() : null;
+    return m ? { role: m.role, workspace: { deletedAt } } : null;
   });
   memberRepo.find.mockImplementation(async (workspaceId: string, userId: string) => findMembership(workspaceId, userId));
   activityRepo.log.mockResolvedValue(undefined);
   notificationRepo.create.mockResolvedValue(undefined);
   notificationRepo.createMany.mockResolvedValue(undefined);
+  invitationRepo.setStatus.mockResolvedValue(undefined);
 }
 
 // Module shapes for vi.mock factories (each mirrors the real module's export name).
@@ -101,6 +127,8 @@ export const projectRepoModule = { projectRepo };
 export const workspaceRepoModule = { workspaceRepo };
 export const memberRepoModule = { memberRepo };
 export const searchRepoModule = { searchRepo };
+export const commentRepoModule = { commentRepo };
+export const invitationRepoModule = { invitationRepo };
 export const userRepoModule = { userRepo };
 export const activityRepoModule = { activityRepo };
 export const notificationRepoModule = { notificationRepo };

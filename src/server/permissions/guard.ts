@@ -15,13 +15,14 @@ export async function requireUser(): Promise<Actor> {
 /**
  * AuthZ step 1: actor must be a member of the workspace.
  * Non-members get 404 (not 403) - existence of a workspace is itself tenant data.
+ * A soft-deleted workspace is 404 too: id-based routes (project/task/comment) rely on this check.
  */
 export async function requireMembership(actor: Actor, workspaceId: string): Promise<MemberContext> {
   const member = await prisma.workspaceMember.findUnique({
     where: { workspaceId_userId: { workspaceId, userId: actor.userId } },
-    select: { role: true },
+    select: { role: true, workspace: { select: { deletedAt: true } } },
   });
-  if (!member) throw notFound('Workspace');
+  if (!member || member.workspace.deletedAt) throw notFound('Workspace');
   return { userId: actor.userId, workspaceId, role: member.role };
 }
 
