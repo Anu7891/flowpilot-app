@@ -1,5 +1,6 @@
 import { commentRepo } from '../repositories/comment.repository';
 import { taskRepo } from '../repositories/task.repository';
+import { memberRepo } from '../repositories/member.repository';
 import { activityRepo } from '../repositories/activity.repository';
 import { notificationRepo } from '../repositories/notification.repository';
 import { requireMembership, requirePermission } from '../permissions/guard';
@@ -38,6 +39,8 @@ export const commentService = {
     // Notify the task's people (reporter + assignee), never the commenter themselves.
     const recipients = new Set([task.reporterId, task.assigneeId].filter((id): id is string => !!id && id !== actor.userId));
     for (const userId of recipients) {
+      // A reporter/assignee may have left the workspace since; they must not keep hearing about its tasks.
+      if (!(await memberRepo.find(task.project.workspaceId, userId))) continue;
       void notificationRepo.create({ userId, type: 'COMMENT_ADDED', title: `New comment on "${task.title}"`, metadata: { taskId: task.id, commentId: comment.id } });
     }
     return comment;

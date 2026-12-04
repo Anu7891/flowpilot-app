@@ -15,6 +15,16 @@ Newest entries at the top.
 
 ---
 
+## 2026-12-04 — am (PR 2)
+
+**Done:** Fixed: projects/tasks/comments of a *deleted* workspace were still readable and writable by id (`requireMembership` now checks `workspace.deletedAt`). Comment notifications no longer go to people who left the workspace. Tests for comment, project and invitation services.
+
+**Help chahiye:** none new (password-reset migration on the real DB, if not run yet: `npx prisma migrate deploy`).
+
+**Next:** tests for settings/notification/activity services; comments UI only loads the latest 100; consider blocking invite accept into archived workspaces.
+
+---
+
 ## 2026-12-04 — am (PR 1)
 
 **Done:** Fixed task pagination: the cursor was only `position`, which repeats across status columns, so page 2 could silently skip tasks; a junk cursor also caused a 500. Now a (position, id) cursor, and the board fetches all pages (`getAll` + `src/shared/paginate.ts`), removing the 200-task cap. 142 tests.
