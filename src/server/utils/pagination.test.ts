@@ -77,3 +77,10 @@ describe('position cursor', () => {
     expect(afterPositionCursor(null)).toEqual({});
   });
 });
+
+describe('decodeCursor with a bad date', () => {
+  it('is ignored instead of reaching the database as Invalid Date', () => {
+    const raw = Buffer.from(JSON.stringify({ createdAt: 'yesterday-ish', id: 'x' })).toString('base64url');
+    expect(decodeCursor(raw)).toBeNull();
+  });
+});

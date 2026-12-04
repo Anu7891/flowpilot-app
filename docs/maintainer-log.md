@@ -15,6 +15,16 @@ Newest entries at the top.
 
 ---
 
+## 2026-12-04 — pm (PR 1)
+
+**Done:** Archived workspaces can no longer be joined through a pending invite, and invites can't be sent/resent there; the invite page explains why. A cursor with a junk date is now ignored (was a 500 on notifications/activity/comments). Tests for settings/notification/activity services.
+
+**PR:** #27
+
+**Next:** comments UI only loads the latest 100.
+
+---
+
 ## 2026-12-04 — am (PR 2)
 
 **Done:** Fixed: projects/tasks/comments of a *deleted* workspace were still readable and writable by id (`requireMembership` now checks `workspace.deletedAt`). Comment notifications no longer go to people who left the workspace. Tests for comment, project and invitation services.

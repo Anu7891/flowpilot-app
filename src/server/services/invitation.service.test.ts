@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { invitationRepo, memberRepo, resetFakes, setMember, userRepo } from '../test/fakes';
+import { invitationRepo, memberRepo, resetFakes, setMember, userRepo, workspaceRepo } from '../test/fakes';
 import { invitationService } from './invitation.service';
 
 vi.mock('../db/client', async () => (await import('../test/fakes')).dbClientModule);
@@ -52,5 +52,26 @@ describe('invitationService.accept', () => {
   it('404s when the workspace was deleted', async () => {
     invitationRepo.findByToken.mockResolvedValue(invite({ workspace: { deletedAt: new Date() } }));
     await expect(invitationService.accept(invitee, 't')).rejects.toMatchObject({ status: 404 });
+  });
+});
+
+describe('archived workspaces', () => {
+  const archivedAt = new Date();
+
+  it('cannot be joined, even with a pending invitation', async () => {
+    invitationRepo.findByToken.mockResolvedValue(invite({ workspace: { slug: 'acme', name: 'Acme', deletedAt: null, archivedAt } }));
+    await expect(invitationService.accept(invitee, 't')).rejects.toMatchObject({ status: 409 });
+    expect(memberRepo.add).not.toHaveBeenCalled();
+    await expect(invitationService.preview('t')).resolves.toMatchObject({ archived: true });
+  });
+
+  it('cannot send or resend invitations', async () => {
+    setMember('ws', 'owner', 'OWNER');
+    workspaceRepo.findLiveBySlug.mockResolvedValue({ id: 'ws', slug: 'acme', name: 'Acme', archivedAt });
+    const owner = { userId: 'owner' };
+    await expect(invitationService.create(owner, 'acme', { email: 'z@x.io', role: 'MEMBER' })).rejects.toMatchObject({ status: 409 });
+    await expect(invitationService.resend(owner, 'acme', 'inv_1')).rejects.toMatchObject({ status: 409 });
+    expect(invitationRepo.create).not.toHaveBeenCalled();
+    expect(invitationRepo.refresh).not.toHaveBeenCalled();
   });
 });

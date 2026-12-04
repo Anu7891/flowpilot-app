@@ -99,8 +99,12 @@ export const invitationRepo = {
 };
 
 export const searchRepo = { projects: vi.fn(), tasks: vi.fn() };
-export const activityRepo = { log: vi.fn() };
-export const notificationRepo = { create: vi.fn(), createMany: vi.fn() };
+export const activityRepo = { log: vi.fn(), listByWorkspace: vi.fn() };
+export const notificationRepo = {
+  listForUser: vi.fn(), unreadCount: vi.fn(), markRead: vi.fn(), markAllRead: vi.fn(),
+  create: vi.fn(), createMany: vi.fn(),
+};
+export const settingsRepo = { getOrCreate: vi.fn(), update: vi.fn() };
 
 /** Wipe all state and recorded calls, then reinstall the default behaviours. Call in `beforeEach`. */
 export function resetFakes() {
@@ -127,6 +131,7 @@ export const projectRepoModule = { projectRepo };
 export const workspaceRepoModule = { workspaceRepo };
 export const memberRepoModule = { memberRepo };
 export const searchRepoModule = { searchRepo };
+export const settingsRepoModule = { settingsRepo };
 export const commentRepoModule = { commentRepo };
 export const invitationRepoModule = { invitationRepo };
 export const userRepoModule = { userRepo };
