@@ -19,6 +19,8 @@ Newest entries at the top.
 
 **Done:** Fixed task pagination: the cursor was only `position`, which repeats across status columns, so page 2 could silently skip tasks; a junk cursor also caused a 500. Now a (position, id) cursor, and the board fetches all pages (`getAll` + `src/shared/paginate.ts`), removing the 200-task cap. 142 tests.
 
+**PR:** #25
+
 **Next:** tests for project/comment/invitation services and fix what they expose.
 
 ## 2026-12-03 — pm (follow-up 2, owner asked in chat)
