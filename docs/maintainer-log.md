@@ -15,6 +15,18 @@ Newest entries at the top.
 
 ---
 
+## 2026-12-04 — pm (PR 2)
+
+**Done:** Task panel pages through comments (30 at a time, "Show older comments") instead of stopping at the latest 100; a failed load now shows "Try again" instead of "No comments yet". Cache helpers in `src/shared/commentPages.ts` (tests) + an e2e step. 169 unit tests.
+
+**PR:** #28
+
+**Help chahiye:** none new (password-reset migration on the real DB, if not run yet: `npx prisma migrate deploy`).
+
+**Next:** notifications/activity UIs: check whether they page too; settings `notificationPrefs` are saved but notifications ignore them.
+
+---
+
 ## 2026-12-04 — pm (PR 1)
 
 **Done:** Archived workspaces can no longer be joined through a pending invite, and invites can't be sent/resent there; the invite page explains why. A cursor with a junk date is now ignored (was a 500 on notifications/activity/comments). Tests for settings/notification/activity services.

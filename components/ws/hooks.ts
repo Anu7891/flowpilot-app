@@ -9,8 +9,9 @@
  *   2. Hooks return the raw React Query result — screens read `.data`,
  *      `.isPending`, `.error` and stay declarative.
  */
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { get, getAll, post, patch, del } from './api';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { addNewest, oldestFirst, removeById, replaceById, type Paged } from '@/src/shared/commentPages';
+import { get, getAll, getPage, post, patch, del } from './api';
 import type {
   WorkspaceSummary,
   Member,
@@ -220,19 +221,30 @@ export function useDeleteWorkspace(slug: string) {
 }
 
 // ---- Comments (task panel) ----
+/** Newest page first from the API; "older" pages are fetched on demand. `data` is oldest-first. */
 export function useComments(taskId: string) {
-  return useQuery({
+  return useInfiniteQuery({
     queryKey: qk.comments(taskId),
-    // API returns newest-first; the panel renders oldest-first.
-    queryFn: async () => [...(await get<Comment[]>(`/tasks/${taskId}/comments?limit=100`))].reverse(),
+    queryFn: ({ pageParam }) => getPage<Comment>(`/tasks/${taskId}/comments?limit=30`, pageParam),
+    initialPageParam: null as string | null,
+    getNextPageParam: (last) => last.nextCursor,
+    select: oldestFirst<Comment>,
   });
+}
+
+function editComments(qc: QueryClient, taskId: string, edit: (data: Paged<Comment>) => Paged<Comment>) {
+  qc.setQueryData<Paged<Comment>>(qk.comments(taskId), (old) => old && edit(old));
 }
 
 export function useAddComment(taskId: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (message: string) => post<Comment>(`/tasks/${taskId}/comments`, { message }),
-    onSuccess: (c) => qc.setQueryData<Comment[]>(qk.comments(taskId), (old) => [...(old ?? []), c]),
+    onSuccess: (c) => {
+      // Nothing cached yet (first load failed or still running): refetch instead.
+      if (!qc.getQueryData(qk.comments(taskId))) return void qc.invalidateQueries({ queryKey: qk.comments(taskId) });
+      editComments(qc, taskId, (d) => addNewest(d, c));
+    },
   });
 }
 
@@ -240,7 +252,7 @@ export function useEditComment(taskId: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: ({ id, message }: { id: string; message: string }) => patch<Comment>(`/comments/${id}`, { message }),
-    onSuccess: (c) => qc.setQueryData<Comment[]>(qk.comments(taskId), (old) => old?.map((x) => (x.id === c.id ? c : x)) ?? old),
+    onSuccess: (c) => editComments(qc, taskId, (d) => replaceById(d, c)),
   });
 }
 
@@ -248,7 +260,7 @@ export function useDeleteComment(taskId: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => del(`/comments/${id}`),
-    onSuccess: (_r, id) => qc.setQueryData<Comment[]>(qk.comments(taskId), (old) => old?.filter((x) => x.id !== id) ?? old),
+    onSuccess: (_r, id) => editComments(qc, taskId, (d) => removeById(d, id)),
   });
 }
 

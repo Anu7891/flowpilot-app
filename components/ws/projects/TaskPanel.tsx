@@ -21,7 +21,8 @@ export default function TaskPanel({
   const [confirmDel, setConfirmDel] = useState(false);
 
   const commentsQuery = useComments(task.id);
-  const comments = commentsQuery.isError ? [] : commentsQuery.data ?? null;
+  const comments = commentsQuery.data ?? null;
+  const loadFailed = commentsQuery.isError && !comments;
   const addMut = useAddComment(task.id);
   const editMut = useEditComment(task.id);
   const delMut = useDeleteComment(task.id);
@@ -125,7 +126,18 @@ export default function TaskPanel({
           <div>
             <label style={{ fontSize: 13, color: 'var(--text-2)', fontWeight: 500 }}>Comments</label>
             <div className="comments">
-              {comments === null && <div className="muted" style={{ fontSize: 13 }}>Loading…</div>}
+              {comments === null && !loadFailed && <div className="muted" style={{ fontSize: 13 }}>Loading…</div>}
+              {loadFailed && (
+                <div className="muted" role="alert" style={{ fontSize: 13 }}>
+                  Could not load comments. <button className="btn btn-secondary" onClick={() => commentsQuery.refetch()}>Try again</button>
+                </div>
+              )}
+              {commentsQuery.hasNextPage && (
+                <button className="btn btn-secondary" style={{ alignSelf: 'center' }} disabled={commentsQuery.isFetchingNextPage}
+                  onClick={() => commentsQuery.fetchNextPage().then((r) => { if (r.isError) toast({ msg: 'Could not load older comments.', err: true }); })}>
+                  {commentsQuery.isFetchingNextPage ? 'Loading…' : 'Show older comments'}
+                </button>
+              )}
               {comments?.length === 0 && <div className="muted" style={{ fontSize: 13 }}>No comments yet.</div>}
               {comments?.map((c) => (
                 <div className="comment" key={c.id}>
