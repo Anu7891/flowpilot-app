@@ -15,6 +15,12 @@ Newest entries at the top.
 
 ---
 
+## 2026-12-04 — am (PR 1)
+
+**Done:** Fixed task pagination: the cursor was only `position`, which repeats across status columns, so page 2 could silently skip tasks; a junk cursor also caused a 500. Now a (position, id) cursor, and the board fetches all pages (`getAll` + `src/shared/paginate.ts`), removing the 200-task cap. 142 tests.
+
+**Next:** tests for project/comment/invitation services and fix what they expose.
+
 ## 2026-12-03 — pm (follow-up 2, owner asked in chat)
 
 **Done:** Onboarding workspace step: team-size labels no longer wrap, preview card name no longer inherits the grey mono style, URL shows `flowpilot.app/`. Owner's local setup: Neon connected, signup failed on missing `AUTH_SECRET`, now fixed (reached onboarding).

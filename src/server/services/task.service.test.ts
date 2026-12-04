@@ -1,3 +1,4 @@
+import { decodePositionCursor, encodePositionCursor } from '../utils/pagination';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { activityRepo, notificationRepo, projectRepo, resetFakes, setMember, taskRepo } from '../test/fakes';
 import { taskService } from './task.service';
@@ -135,11 +136,19 @@ describe('taskService.softDelete — "members delete only their own tasks"', () 
 describe('taskService.list', () => {
   const rows = [1024, 2048, 3072].map((position, i) => ({ id: `t${i}`, position }));
 
-  it('returns a position cursor when there are more rows than the limit', async () => {
+  it('returns a (position, id) cursor when there are more rows than the limit', async () => {
     taskRepo.listByProject.mockResolvedValue(rows);
     const res = await taskService.list(alice, 'proj_1', { limit: 2 });
     expect(res.items).toHaveLength(2);
-    expect(res.nextCursor).toBe('2048');
+    expect(decodePositionCursor(res.nextCursor)).toEqual({ position: '2048', id: 't1' });
+  });
+
+  it('turns an incoming cursor into a where-clause that keeps tied positions', async () => {
+    taskRepo.listByProject.mockResolvedValue([]);
+    await taskService.list(alice, 'proj_1', { limit: 2, cursor: encodePositionCursor({ position: 1024, id: 't0' }) });
+    expect(taskRepo.listByProject).toHaveBeenCalledWith('proj_1', expect.objectContaining({
+      where: { OR: [{ position: { gt: '1024' } }, { position: '1024', id: { gt: 't0' } }] },
+    }));
   });
 
   it('returns no cursor on the last page', async () => {

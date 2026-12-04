@@ -1,5 +1,7 @@
 'use client';
 
+import { collectPages } from '@/src/shared/paginate';
+
 /** Thin client for the FlowPilot v1 API. Unwraps the { data } / { error } envelope. */
 export class ApiError extends Error {
   constructor(message: string, public code?: string, public status?: number) {
@@ -9,20 +11,31 @@ export class ApiError extends Error {
 }
 
 export async function api<T = unknown>(path: string, init?: RequestInit): Promise<T> {
+  return (await request(path, init))?.data as T;
+}
+
+/** Same request, but returns the whole envelope so callers can read `meta`. */
+async function request(path: string, init?: RequestInit): Promise<any> {
   const res = await fetch(`/api/v1${path}`, {
     headers: init?.body ? { 'Content-Type': 'application/json' } : undefined,
     ...init,
   });
-  if (res.status === 204) return undefined as T;
+  if (res.status === 204) return undefined;
   let body: any = null;
   try { body = await res.json(); } catch { /* no body */ }
   if (!res.ok) {
     throw new ApiError(body?.error?.message ?? 'Something went wrong.', body?.error?.code, res.status);
   }
-  return body?.data as T;
+  return body;
 }
 
 export const get = <T>(p: string) => api<T>(p);
+/** Reads every page of a cursor-paginated list endpoint. */
+export const getAll = <T extends { id: string }>(p: string) =>
+  collectPages<T>(async (cursor) => {
+    const body = await request(cursor ? `${p}${p.includes('?') ? '&' : '?'}cursor=${encodeURIComponent(cursor)}` : p);
+    return { items: body.data as T[], nextCursor: body.meta?.nextCursor ?? null };
+  });
 export const post = <T>(p: string, body?: unknown) =>
   api<T>(p, { method: 'POST', body: body ? JSON.stringify(body) : undefined });
 export const patch = <T>(p: string, body: unknown) =>
