@@ -5,6 +5,7 @@ import { memberRepo } from '../repositories/member.repository';
 import { requireMembership, requirePermission } from '../permissions/guard';
 import { projectService } from './project.service';
 import { forbidden, notFound } from '../utils/errors';
+import { afterPositionCursor, decodePositionCursor, encodePositionCursor } from '../utils/pagination';
 import type { Actor } from '../types/context';
 import type { CreateTaskDto, ListTasksQuery, UpdateTaskDto } from '../validators/task.schema';
 
@@ -21,10 +22,10 @@ export const taskService = {
   async list(actor: Actor, projectId: string, q: ListTasksQuery) {
     await projectService.resolveProject(actor, projectId); // membership check
     const rows = await taskRepo.listByProject(projectId, {
-      status: q.status, assigneeId: q.assigneeId, afterPosition: q.cursor, limit: q.limit,
+      status: q.status, assigneeId: q.assigneeId, where: afterPositionCursor(decodePositionCursor(q.cursor)), limit: q.limit,
     });
     const items = rows.slice(0, q.limit);
-    const nextCursor = rows.length > q.limit ? String(items[items.length - 1].position) : null;
+    const nextCursor = rows.length > q.limit ? encodePositionCursor(items[items.length - 1]) : null;
     return { items, nextCursor };
   },
 

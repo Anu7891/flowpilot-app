@@ -10,7 +10,7 @@
  *      `.isPending`, `.error` and stay declarative.
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { get, post, patch, del } from './api';
+import { get, getAll, post, patch, del } from './api';
 import type {
   WorkspaceSummary,
   Member,
@@ -92,11 +92,11 @@ export function useProject(projectId: string) {
   });
 }
 
-/** Board tasks — high limit so the whole board loads in one query, grouped client-side. */
+/** Board tasks — every page is fetched (200 per request) and grouped client-side. */
 export function useTasks(projectId: string) {
   return useQuery({
     queryKey: qk.tasks(projectId),
-    queryFn: () => get<Task[]>(`/projects/${projectId}/tasks?limit=200`),
+    queryFn: () => getAll<Task>(`/projects/${projectId}/tasks?limit=200`),
   });
 }
 
@@ -109,7 +109,7 @@ export function usePrefetchProject() {
   const qc = useQueryClient();
   return (projectId: string) => {
     qc.prefetchQuery({ queryKey: qk.project(projectId), queryFn: () => get<Project>(`/projects/${projectId}`) });
-    qc.prefetchQuery({ queryKey: qk.tasks(projectId), queryFn: () => get<Task[]>(`/projects/${projectId}/tasks?limit=200`) });
+    qc.prefetchQuery({ queryKey: qk.tasks(projectId), queryFn: () => getAll<Task>(`/projects/${projectId}/tasks?limit=200`) });
   };
 }
 

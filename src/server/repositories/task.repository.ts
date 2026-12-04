@@ -1,4 +1,4 @@
-import { Prisma, type TaskStatus } from '@prisma/client';
+import type { Prisma, TaskStatus } from '@prisma/client';
 import { prisma } from '../db/client';
 import { notDeleted, PUBLIC_USER } from '../db/helpers';
 import type { CreateTaskDto, UpdateTaskDto } from '../validators/task.schema';
@@ -12,15 +12,15 @@ const BASE = {
 } as const;
 
 export const taskRepo = {
-  /** Board query - rides the (project_id, status, position) index. Cursor = last position. */
-  listByProject: (projectId: string, opts: { status?: TaskStatus; assigneeId?: string; afterPosition?: string; limit: number }) =>
+  /** Board query - rides the (project_id, status, position) index. `where` carries the page cursor. */
+  listByProject: (projectId: string, opts: { status?: TaskStatus; assigneeId?: string; where?: Prisma.TaskWhereInput; limit: number }) =>
     prisma.task.findMany({
       where: {
         projectId,
         ...notDeleted,
         ...(opts.status ? { status: opts.status } : {}),
         ...(opts.assigneeId ? { assigneeId: opts.assigneeId } : {}),
-        ...(opts.afterPosition ? { position: { gt: new Prisma.Decimal(opts.afterPosition) } } : {}),
+        ...(opts.where ?? {}),
       },
       select: BASE,
       orderBy: [{ position: 'asc' }, { id: 'asc' }],

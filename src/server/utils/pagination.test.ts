@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { afterCursor, decodeCursor, encodeCursor, page } from './pagination';
+import { afterCursor, afterPositionCursor, decodeCursor, decodePositionCursor, encodeCursor, encodePositionCursor, page } from './pagination';
 
 const row = (id: string, iso: string) => ({ id, createdAt: new Date(iso) });
 
@@ -60,5 +60,20 @@ describe('page', () => {
 
   it('handles an empty result', () => {
     expect(page([], 10)).toEqual({ items: [], nextCursor: null });
+  });
+});
+
+describe('position cursor', () => {
+  it('round-trips position and id', () => {
+    expect(decodePositionCursor(encodePositionCursor({ position: 1536.5, id: 't1' }))).toEqual({ position: '1536.5', id: 't1' });
+  });
+
+  it.each(['2048', 'not-base64!', Buffer.from('{"position":"abc","id":"t"}').toString('base64url')])(
+    'ignores a malformed cursor (%s) instead of crashing the query', (raw) => {
+      expect(decodePositionCursor(raw)).toBeNull();
+    });
+
+  it('adds no filter on the first page', () => {
+    expect(afterPositionCursor(null)).toEqual({});
   });
 });
