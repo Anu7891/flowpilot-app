@@ -19,6 +19,8 @@ Newest entries at the top.
 
 **Done:** Fixed: projects/tasks/comments of a *deleted* workspace were still readable and writable by id (`requireMembership` now checks `workspace.deletedAt`). Comment notifications no longer go to people who left the workspace. Tests for comment, project and invitation services.
 
+**PR:** #26
+
 **Help chahiye:** none new (password-reset migration on the real DB, if not run yet: `npx prisma migrate deploy`).
 
 **Next:** tests for settings/notification/activity services; comments UI only loads the latest 100; consider blocking invite accept into archived workspaces.
