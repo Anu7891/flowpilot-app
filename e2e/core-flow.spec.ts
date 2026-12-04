@@ -88,6 +88,25 @@ test('signup, create a workspace and project, then add and move a task', async (
     await expect(panel).toBeHidden();
     await expect(card).toBeFocused();
 
+    await test.step('page back through a long comment thread', async () => {
+      const list = page.waitForResponse((r) => /\/tasks$/.test(new URL(r.url()).pathname) && r.ok());
+      await page.reload();
+      const { data } = await (await list).json();
+      const taskId = data.find((t: { title: string }) => t.title === taskTitle).id;
+      for (let i = 1; i <= 31; i++) {
+        const res = await page.request.post(`/api/v1/tasks/${taskId}/comments`, { data: { message: `Note #${i}.` } });
+        expect(res.ok()).toBeTruthy();
+      }
+      await card.press('Enter');
+      await expect(panel.getByText('Note #31.')).toBeVisible();
+      await expect(panel.getByText('Note #1.')).toHaveCount(0);
+      await panel.getByRole('button', { name: 'Show older comments' }).click();
+      await expect(panel.getByText('Note #1.')).toBeVisible();
+      await expect(panel.getByRole('button', { name: 'Show older comments' })).toHaveCount(0);
+      await page.keyboard.press('Escape');
+      await expect(panel).toBeHidden();
+    });
+
     await page.locator('aside').getByRole('button', { name: 'New project' }).click();
     await expect(page.getByRole('dialog', { name: 'Create project' })).toBeVisible();
     await expect(page).toHaveURL(/\/projects$/);

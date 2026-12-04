@@ -30,12 +30,13 @@ async function request(path: string, init?: RequestInit): Promise<any> {
 }
 
 export const get = <T>(p: string) => api<T>(p);
+/** Reads one page of a cursor-paginated list endpoint. */
+export const getPage = async <T>(p: string, cursor: string | null) => {
+  const body = await request(cursor ? `${p}${p.includes('?') ? '&' : '?'}cursor=${encodeURIComponent(cursor)}` : p);
+  return { items: body.data as T[], nextCursor: (body.meta?.nextCursor ?? null) as string | null };
+};
 /** Reads every page of a cursor-paginated list endpoint. */
-export const getAll = <T extends { id: string }>(p: string) =>
-  collectPages<T>(async (cursor) => {
-    const body = await request(cursor ? `${p}${p.includes('?') ? '&' : '?'}cursor=${encodeURIComponent(cursor)}` : p);
-    return { items: body.data as T[], nextCursor: body.meta?.nextCursor ?? null };
-  });
+export const getAll = <T extends { id: string }>(p: string) => collectPages<T>((cursor) => getPage<T>(p, cursor));
 export const post = <T>(p: string, body?: unknown) =>
   api<T>(p, { method: 'POST', body: body ? JSON.stringify(body) : undefined });
 export const patch = <T>(p: string, body: unknown) =>
