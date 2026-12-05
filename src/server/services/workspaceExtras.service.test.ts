@@ -48,7 +48,18 @@ describe('notificationService', () => {
     notificationRepo.unreadCount.mockResolvedValue(2);
     const res = await notificationService.list(member, { limit: 1 });
     expect(notificationRepo.listForUser).toHaveBeenCalledWith('member', expect.objectContaining({ limit: 1 }));
-    expect(res).toEqual({ items: [row('b')], nextCursor: encodeCursor(row('b')), unreadCount: 2 });
+    expect(res).toEqual({ items: [{ ...row('b'), href: null }], nextCursor: encodeCursor(row('b')), unreadCount: 2 });
+  });
+
+  it('links task notifications only to tasks the actor can still open', async () => {
+    notificationRepo.listForUser.mockResolvedValue([
+      { ...row('b'), type: 'TASK_ASSIGNED', metadata: { taskId: 't1' } },
+      { ...row('a'), type: 'COMMENT_ADDED', metadata: { taskId: 'gone' } },
+    ]);
+    notificationRepo.openableTasks.mockResolvedValue([{ id: 't1', projectId: 'p1', project: { workspace: { slug: 'acme' } } }]);
+    const res = await notificationService.list(member, { limit: 20 });
+    expect(notificationRepo.openableTasks).toHaveBeenCalledWith('member', ['t1', 'gone']);
+    expect(res.items.map((n) => n.href)).toEqual(['/w/acme/projects/p1?task=t1', null]);
   });
 
   it('marks either the given ids or everything, always scoped to the actor', async () => {

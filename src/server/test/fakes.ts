@@ -101,6 +101,7 @@ export const invitationRepo = {
 export const searchRepo = { projects: vi.fn(), tasks: vi.fn() };
 export const activityRepo = { log: vi.fn(), listByWorkspace: vi.fn() };
 export const notificationRepo = {
+  openableTasks: vi.fn(),
   listForUser: vi.fn(), unreadCount: vi.fn(), markRead: vi.fn(), markAllRead: vi.fn(),
   create: vi.fn(), createMany: vi.fn(),
 };

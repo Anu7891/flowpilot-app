@@ -11,7 +11,7 @@
  */
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { addNewest, oldestFirst, removeById, replaceById, type Paged } from '@/src/shared/commentPages';
-import { get, getAll, getPage, post, patch, del } from './api';
+import { get, getAll, getNotifications, getPage, post, patch, del } from './api';
 import type {
   WorkspaceSummary,
   Member,
@@ -266,3 +266,29 @@ export function useDeleteComment(taskId: string) {
 
 // Re-export the low-level verbs for screens still mid-migration.
 export { get, post, patch, del };
+
+/** Unread badge: a tiny request, refreshed once a minute. */
+export function useUnreadCount() {
+  return useQuery({
+    queryKey: ['notifications', 'unread'],
+    queryFn: async () => (await getNotifications(null, 1)).unreadCount,
+    refetchInterval: 60_000,
+  });
+}
+
+export function useNotifications() {
+  return useInfiniteQuery({
+    queryKey: ['notifications', 'list'],
+    queryFn: ({ pageParam }) => getNotifications(pageParam),
+    initialPageParam: null as string | null,
+    getNextPageParam: (last) => last.nextCursor,
+  });
+}
+
+export function useMarkRead() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (dto: { ids: string[] } | { all: true }) => post('/notifications/read', dto),
+    onSettled: () => qc.invalidateQueries({ queryKey: ['notifications'] }),
+  });
+}

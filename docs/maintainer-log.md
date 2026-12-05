@@ -15,6 +15,18 @@ Newest entries at the top.
 
 ---
 
+## 2026-12-05 — am (PR 2)
+
+**Done:** Notifications inbox (`/w/[slug]/notifications`): sidebar "Inbox" (was a link to /dashboard) with unread badge, mark one/all read, older pages, server-resolved links; `?task=<id>` opens a task on the board. Fixed `unreadOnly=false` being read as true.
+
+**PR:** #30
+
+**Help chahiye:** none new (password-reset migration on the real DB, if not run yet: `npx prisma migrate deploy`).
+
+**Next:** activity feed UI (API exists, check whether any screen shows it); `defaultView` setting may not be applied on the board.
+
+---
+
 ## 2026-12-05 — am (PR 1)
 
 **Done:** Workspace notification preferences now actually work (`services/notify.ts` + `src/shared/notificationPrefs.ts`; opt-out, so unsaved = on). Mentions/digest toggles marked "coming soon". Notification sends are awaited and never throw. 175 tests.

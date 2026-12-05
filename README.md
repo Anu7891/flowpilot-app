@@ -14,7 +14,7 @@ A multi-tenant project management app — workspaces, projects, a drag-and-drop 
 - **Invitations** — invite by email, accept / reject / resend / revoke
 - **Projects & tasks** — kanban board with drag-and-drop ordering (or Alt + arrow keys), list and calendar views, status, priority, assignee, due date, estimates
 - **Comments & activity** — threaded task comments and a per-workspace activity log
-- **Notifications** — in-app notifications with mark-as-read
+- **Notifications** — in-app inbox with unread badge, deep links to tasks, mark-as-read and per-workspace preferences
 - **Accessibility** — the board works from the keyboard, dialogs trap and restore focus, moves are announced to screen readers
 - **Onboarding** — 8-step guided setup after signup
 - **Design system** — custom design tokens as CSS variables (no UI framework), documented at `/design-system`

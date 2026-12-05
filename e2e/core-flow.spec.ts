@@ -107,6 +107,20 @@ test('signup, create a workspace and project, then add and move a task', async (
       await expect(panel).toBeHidden();
     });
 
+    await test.step('open the inbox, and a task by deep link', async () => {
+      const boardUrl = page.url().split('?')[0];
+      const list = page.waitForResponse((r) => /\/tasks$/.test(new URL(r.url()).pathname) && r.ok());
+      await page.reload();
+      const { data } = await (await list).json();
+      const taskId = data.find((t: { title: string }) => t.title === taskTitle).id;
+      await page.locator('aside').getByRole('button', { name: 'Inbox' }).click();
+      await expect(page.getByText('You’re all caught up.')).toBeVisible();
+      await page.goto(`${boardUrl}?task=${taskId}`);
+      await expect(panel).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(panel).toBeHidden();
+    });
+
     await page.locator('aside').getByRole('button', { name: 'New project' }).click();
     await expect(page.getByRole('dialog', { name: 'Create project' })).toBeVisible();
     await expect(page).toHaveURL(/\/projects$/);

@@ -3,7 +3,7 @@ import { useRouter, usePathname } from 'next/navigation';
 import WorkspaceSwitcher from './WorkspaceSwitcher';
 import ThemeToggle from './ThemeToggle';
 import { Icon } from './ui';
-import { useProjects, usePrefetchProject } from './hooks';
+import { useProjects, usePrefetchProject, useUnreadCount } from './hooks';
 
 export default function Sidebar({ slug }: { slug: string }) {
   const router = useRouter();
@@ -14,8 +14,11 @@ export default function Sidebar({ slug }: { slug: string }) {
   const projects = projectsQuery.isError ? [] : projectsQuery.data ?? null;
   const prefetchProject = usePrefetchProject();
 
+  const unread = useUnreadCount().data ?? 0;
+
   const isHome = pathname === `/w/${slug}`;
   const onSearch = pathname === `/w/${slug}/search`;
+  const onInbox = pathname === `/w/${slug}/notifications`;
   const onProjects = pathname === `/w/${slug}/projects`;
   const activeProjectId = pathname.startsWith(`/w/${slug}/projects/`) ? pathname.split('/').pop() : null;
 
@@ -29,7 +32,10 @@ export default function Sidebar({ slug }: { slug: string }) {
       <nav className="side-nav">
         <button className={`side-link ${isHome ? 'active' : ''}`} onClick={() => router.push(`/w/${slug}`)}><Icon name="i-home" /> Home</button>
         <button className={`side-link ${onSearch ? 'active' : ''}`} onClick={() => router.push(`/w/${slug}/search`)}><Icon name="i-search" /> Search</button>
-        <button className="side-link" onClick={() => router.push('/dashboard')}><Icon name="i-inbox" /> Inbox</button>
+        <button className={`side-link ${onInbox ? 'active' : ''}`} onClick={() => router.push(`/w/${slug}/notifications`)}>
+          <Icon name="i-inbox" /> Inbox
+          {unread > 0 && <span className="badge" style={{ marginLeft: 'auto' }} aria-label={`${unread} unread`}>{unread > 99 ? '99+' : unread}</span>}
+        </button>
         <button className={`side-link ${onProjects ? 'active' : ''}`} data-tour="projects" onClick={() => router.push(`/w/${slug}/projects`)}><Icon name="i-layers" /> Projects</button>
 
         <div className="side-sec">
