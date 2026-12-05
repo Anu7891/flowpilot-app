@@ -121,6 +121,16 @@ test('signup, create a workspace and project, then add and move a task', async (
       await expect(panel).toBeHidden();
     });
 
+    await test.step('a saved default view is used when the project opens', async () => {
+      const boardUrl = page.url().split('?')[0];
+      const res = await page.request.patch(`/api/v1/workspaces/${slug}/settings`, { data: { defaultView: 'list' } });
+      expect(res.ok()).toBeTruthy();
+      await page.goto(boardUrl);
+      await expect(page.getByRole('button', { name: 'List view' })).toHaveAttribute('aria-pressed', 'true');
+      await page.getByRole('button', { name: 'Board view' }).click();
+      await expect(page.getByRole('group', { name: 'Backlog' })).toBeVisible();
+    });
+
     await page.locator('aside').getByRole('button', { name: 'New project' }).click();
     await expect(page.getByRole('dialog', { name: 'Create project' })).toBeVisible();
     await expect(page).toHaveURL(/\/projects$/);

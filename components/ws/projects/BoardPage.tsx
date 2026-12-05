@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent }
 import { useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import { patch, post, TASK_STATUSES, type Task, type TaskStatus } from '../api';
-import { qk, useProject, useTasks, useMembers } from '../hooks';
+import { qk, useProject, useTasks, useMembers, useSettings } from '../hooks';
 import { Icon, initials, useToast } from '../ui';
 import Skeleton from '../Skeleton';
 import { PriorityPill, DueLabel, pos } from './shared';
@@ -11,9 +11,9 @@ import TaskPanel from './TaskPanel';
 import CalendarView from './CalendarView';
 import { dueKey, keyToIso } from '@/src/shared/calendar';
 import { isMoveKey, keyboardMove } from '@/src/shared/board';
+import { toProjectView, type ProjectView } from '@/src/shared/projectView';
 
 const GAP = 1024;
-type View = 'board' | 'list' | 'calendar';
 
 export default function BoardPage({ slug, projectId, initialTaskId }: { slug: string; projectId: string; initialTaskId?: string }) {
   const router = useRouter();
@@ -23,6 +23,7 @@ export default function BoardPage({ slug, projectId, initialTaskId }: { slug: st
   const projectQuery = useProject(projectId);
   const tasksQuery = useTasks(projectId);
   const membersQuery = useMembers(slug);
+  const settingsQuery = useSettings(slug);
 
   const project = projectQuery.data ?? null;
   const tasks = tasksQuery.data ?? null;
@@ -53,7 +54,9 @@ export default function BoardPage({ slug, projectId, initialTaskId }: { slug: st
   useEffect(() => { if (initialTaskId) setOpenId(initialTaskId); }, [initialTaskId]);
   const [addIn, setAddIn] = useState<TaskStatus | null>(null);
   const [newTitle, setNewTitle] = useState('');
-  const [view, setView] = useState<View>('board');
+  // The view picked on this page wins; until then, follow the workspace's default.
+  const [pickedView, setView] = useState<ProjectView | null>(null);
+  const view = pickedView ?? toProjectView(settingsQuery.data?.defaultView);
   const dragId = useRef<string | null>(null);
   const [drop, setDrop] = useState<{ status: TaskStatus; beforeId: string | null } | null>(null);
 
@@ -197,7 +200,9 @@ export default function BoardPage({ slug, projectId, initialTaskId }: { slug: st
         <button className="btn btn-secondary" onClick={() => router.push(`/w/${slug}/projects`)}>Back to projects</button>
       </div></div></div>;
   }
-  if (!project || !tasks) {
+  // Wait for the settings too, so the board doesn't flash before another default view.
+  // If they fail to load, the board is shown.
+  if (!project || !tasks || settingsQuery.isLoading) {
     // Skeleton board — mirrors the real layout so there's no jarring swap on load.
     return (
       <>
