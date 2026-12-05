@@ -1,6 +1,6 @@
 import { taskRepo } from '../repositories/task.repository';
 import { activityRepo } from '../repositories/activity.repository';
-import { notificationRepo } from '../repositories/notification.repository';
+import { notify } from './notify';
 import { memberRepo } from '../repositories/member.repository';
 import { requireMembership, requirePermission } from '../permissions/guard';
 import { projectService } from './project.service';
@@ -39,7 +39,7 @@ export const taskService = {
     const task = await taskRepo.create({ ...dto, projectId, reporterId: actor.userId, position });
     void activityRepo.log({ workspaceId: project.workspaceId, userId: actor.userId, entityType: 'TASK', entityId: task.id, action: 'task.created', metadata: { title: task.title } });
     if (task.assigneeId && task.assigneeId !== actor.userId) {
-      void notificationRepo.create({ userId: task.assigneeId, type: 'TASK_ASSIGNED', title: `You were assigned "${task.title}"`, metadata: { taskId: task.id, projectId } });
+      await notify(project.workspaceId, { userId: task.assigneeId, type: 'TASK_ASSIGNED', title: `You were assigned "${task.title}"`, metadata: { taskId: task.id, projectId } });
     }
     return task;
   },
@@ -63,7 +63,7 @@ export const taskService = {
       metadata: { from: task.status, to: updated.status },
     });
     if (dto.assigneeId && dto.assigneeId !== task.assigneeId && dto.assigneeId !== actor.userId) {
-      void notificationRepo.create({ userId: dto.assigneeId, type: 'TASK_ASSIGNED', title: `You were assigned "${updated.title}"`, metadata: { taskId: task.id } });
+      await notify(task.project.workspaceId, { userId: dto.assigneeId, type: 'TASK_ASSIGNED', title: `You were assigned "${updated.title}"`, metadata: { taskId: task.id, projectId: task.projectId } });
     }
     return updated;
   },

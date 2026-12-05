@@ -2,7 +2,7 @@ import { commentRepo } from '../repositories/comment.repository';
 import { taskRepo } from '../repositories/task.repository';
 import { memberRepo } from '../repositories/member.repository';
 import { activityRepo } from '../repositories/activity.repository';
-import { notificationRepo } from '../repositories/notification.repository';
+import { notify } from './notify';
 import { requireMembership, requirePermission } from '../permissions/guard';
 import { decodeCursor, afterCursor, page } from '../utils/pagination';
 import { forbidden, notFound } from '../utils/errors';
@@ -41,7 +41,7 @@ export const commentService = {
     for (const userId of recipients) {
       // A reporter/assignee may have left the workspace since; they must not keep hearing about its tasks.
       if (!(await memberRepo.find(task.project.workspaceId, userId))) continue;
-      void notificationRepo.create({ userId, type: 'COMMENT_ADDED', title: `New comment on "${task.title}"`, metadata: { taskId: task.id, commentId: comment.id } });
+      await notify(task.project.workspaceId, { userId, type: 'COMMENT_ADDED', title: `New comment on "${task.title}"`, metadata: { taskId: task.id, commentId: comment.id } });
     }
     return comment;
   },

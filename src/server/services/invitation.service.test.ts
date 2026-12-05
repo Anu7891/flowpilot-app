@@ -10,6 +10,7 @@ vi.mock('../repositories/member.repository', async () => (await import('../test/
 vi.mock('../repositories/user.repository', async () => (await import('../test/fakes')).userRepoModule);
 vi.mock('../repositories/activity.repository', async () => (await import('../test/fakes')).activityRepoModule);
 vi.mock('../repositories/notification.repository', async () => (await import('../test/fakes')).notificationRepoModule);
+vi.mock('../repositories/settings.repository', async () => (await import('../test/fakes')).settingsRepoModule);
 
 const invitee = { userId: 'newbie' };
 const invite = (over: object = {}) => ({
