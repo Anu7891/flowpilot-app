@@ -15,7 +15,7 @@ import { isMoveKey, keyboardMove } from '@/src/shared/board';
 const GAP = 1024;
 type View = 'board' | 'list' | 'calendar';
 
-export default function BoardPage({ slug, projectId }: { slug: string; projectId: string }) {
+export default function BoardPage({ slug, projectId, initialTaskId }: { slug: string; projectId: string; initialTaskId?: string }) {
   const router = useRouter();
   const toast = useToast();
   const qc = useQueryClient();
@@ -48,7 +48,9 @@ export default function BoardPage({ slug, projectId }: { slug: string; projectId
     [qc, projectId],
   );
 
-  const [openId, setOpenId] = useState<string | null>(null);
+  // `?task=<id>` (used by notification links) opens that task once the list has loaded.
+  const [openId, setOpenId] = useState<string | null>(initialTaskId ?? null);
+  useEffect(() => { if (initialTaskId) setOpenId(initialTaskId); }, [initialTaskId]);
   const [addIn, setAddIn] = useState<TaskStatus | null>(null);
   const [newTitle, setNewTitle] = useState('');
   const [view, setView] = useState<View>('board');

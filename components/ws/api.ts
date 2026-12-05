@@ -30,6 +30,12 @@ async function request(path: string, init?: RequestInit): Promise<any> {
 }
 
 export const get = <T>(p: string) => api<T>(p);
+export type Notification = { id: string; type: string; title: string; description: string | null; isRead: boolean; createdAt: string; href: string | null };
+export type NotificationPage = { items: Notification[]; nextCursor: string | null; unreadCount: number };
+export const getNotifications = async (cursor: string | null, limit = 20): Promise<NotificationPage> => {
+  const body = await request(`/notifications?limit=${limit}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`);
+  return { items: body.data, nextCursor: body.meta?.nextCursor ?? null, unreadCount: body.meta?.unreadCount ?? 0 };
+};
 /** Reads one page of a cursor-paginated list endpoint. */
 export const getPage = async <T>(p: string, cursor: string | null) => {
   const body = await request(cursor ? `${p}${p.includes('?') ? '&' : '?'}cursor=${encodeURIComponent(cursor)}` : p);

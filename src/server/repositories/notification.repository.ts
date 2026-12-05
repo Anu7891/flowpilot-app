@@ -9,6 +9,13 @@ export const notificationRepo = {
       take: opts.limit + 1,
     }),
 
+  /** Which of these tasks can the user still open? (live, and in a workspace they belong to) */
+  openableTasks: (userId: string, taskIds: string[]) =>
+    prisma.task.findMany({
+      where: { id: { in: taskIds }, deletedAt: null, project: { deletedAt: null, workspace: { deletedAt: null, members: { some: { userId } } } } },
+      select: { id: true, projectId: true, project: { select: { workspace: { select: { slug: true } } } } },
+    }),
+
   unreadCount: (userId: string) => prisma.notification.count({ where: { userId, isRead: false } }),
 
   markRead: (userId: string, ids: string[]) =>
