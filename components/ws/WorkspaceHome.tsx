@@ -6,6 +6,7 @@ import { useWorkspace, useProjects, useMembers, useSession, useCreateProject, us
 import { Icon, initials, useToast } from './ui';
 import Tour, { type TourStep } from './Tour';
 import Modal from './Modal';
+import ActivityFeed from './ActivityFeed';
 
 const TOUR_STEPS: TourStep[] = [
   { anchor: 'switcher', title: 'Your workspace', body: 'Each workspace holds its own team, projects, and settings. Switch between them or create a new one from here.' },
@@ -153,6 +154,8 @@ export default function WorkspaceHome({ slug }: { slug: string }) {
           </div>
         </div>
       </div>
+
+      <ActivityFeed slug={slug} />
 
       {creating && (
         <Modal onClose={() => setCreating(false)} labelledBy="h-ptitle">

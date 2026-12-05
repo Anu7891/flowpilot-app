@@ -22,4 +22,17 @@ export const activityRepo = {
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: opts.limit + 1,
     }),
+
+  /** Tasks of this workspace that can still be opened (neither they nor their project are deleted). */
+  liveTasks: (workspaceId: string, ids: string[]) =>
+    prisma.task.findMany({
+      where: { id: { in: ids }, deletedAt: null, project: { workspaceId, deletedAt: null } },
+      select: { id: true, title: true, projectId: true },
+    }),
+
+  liveProjects: (workspaceId: string, ids: string[]) =>
+    prisma.project.findMany({
+      where: { id: { in: ids }, workspaceId, deletedAt: null },
+      select: { id: true, name: true },
+    }),
 };

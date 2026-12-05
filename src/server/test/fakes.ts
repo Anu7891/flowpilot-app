@@ -99,7 +99,7 @@ export const invitationRepo = {
 };
 
 export const searchRepo = { projects: vi.fn(), tasks: vi.fn() };
-export const activityRepo = { log: vi.fn(), listByWorkspace: vi.fn() };
+export const activityRepo = { log: vi.fn(), listByWorkspace: vi.fn(), liveTasks: vi.fn(), liveProjects: vi.fn() };
 export const notificationRepo = {
   openableTasks: vi.fn(),
   listForUser: vi.fn(), unreadCount: vi.fn(), markRead: vi.fn(), markAllRead: vi.fn(),
@@ -119,6 +119,8 @@ export function resetFakes() {
   });
   memberRepo.find.mockImplementation(async (workspaceId: string, userId: string) => findMembership(workspaceId, userId));
   activityRepo.log.mockResolvedValue(undefined);
+  activityRepo.liveTasks.mockResolvedValue([]);
+  activityRepo.liveProjects.mockResolvedValue([]);
   notificationRepo.create.mockResolvedValue(undefined);
   notificationRepo.createMany.mockResolvedValue(undefined);
   invitationRepo.setStatus.mockResolvedValue(undefined);
