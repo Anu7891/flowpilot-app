@@ -1,13 +1,13 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { isPrefEnabled } from '@/src/shared/notificationPrefs';
+import { PROJECT_VIEWS, toProjectView } from '@/src/shared/projectView';
 import { type Settings } from '../api';
 import { useSettings, useSaveSettings } from '../hooks';
 import { Icon, useToast } from '../ui';
 
 const TIMEZONES = ['UTC', 'Asia/Kolkata', 'America/New_York', 'America/Los_Angeles', 'Europe/London', 'Europe/Berlin', 'Asia/Singapore', 'Australia/Sydney'];
 const DATE_FORMATS = ['DD MMM YYYY', 'MM/DD/YYYY', 'DD/MM/YYYY', 'YYYY-MM-DD'];
-const VIEWS = ['board', 'list', 'timeline'];
 const NOTIF_KEYS: { key: string; label: string; soon?: boolean }[] = [
   { key: 'taskAssigned', label: 'When a task is assigned to me' },
   { key: 'comments', label: 'When someone comments on my task' },
@@ -34,7 +34,7 @@ export default function PreferencesTab({ slug, canEdit }: { slug: string; canEdi
   function save() {
     if (!s) return;
     saveMut.mutate(
-      { timezone: s.timezone, dateFormat: s.dateFormat, defaultView: s.defaultView, notificationPrefs: s.notificationPrefs ?? {} },
+      { timezone: s.timezone, dateFormat: s.dateFormat, defaultView: toProjectView(s.defaultView), notificationPrefs: s.notificationPrefs ?? {} },
       {
         onSuccess: (updated) => { setS(updated); toast({ msg: 'Preferences saved.' }); },
         onError: (e) => toast({ msg: e instanceof Error ? e.message : 'Could not save.', err: true }),
@@ -62,8 +62,8 @@ export default function PreferencesTab({ slug, canEdit }: { slug: string; canEdi
         </div>
         <div className="field">
           <label htmlFor="pf-dv">Default view</label>
-          <select id="pf-dv" className="select" value={s.defaultView} disabled={!canEdit} onChange={(e) => setField('defaultView', e.target.value)}>
-            {VIEWS.map((t) => <option key={t} value={t} style={{ textTransform: 'capitalize' }}>{t}</option>)}
+          <select id="pf-dv" className="select" value={toProjectView(s.defaultView)} disabled={!canEdit} onChange={(e) => setField('defaultView', e.target.value)}>
+            {PROJECT_VIEWS.map((t) => <option key={t} value={t} style={{ textTransform: 'capitalize' }}>{t[0].toUpperCase() + t.slice(1)}</option>)}
           </select>
         </div>
       </div>

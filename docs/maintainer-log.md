@@ -15,6 +15,16 @@ Newest entries at the top.
 
 ---
 
+## 2026-12-05 — pm (PR 1)
+
+**Done:** The workspace "Default view" setting now applies when a project opens (it was saved but ignored). Options are board/list/calendar; the never-built "timeline" maps to calendar (`src/shared/projectView.ts`). 186 tests + an e2e step.
+
+**PR:** #31
+
+**Next:** activity feed UI. The `timezone` / `dateFormat` settings also look unused by the UI.
+
+---
+
 ## 2026-12-05 — am (PR 2)
 
 **Done:** Notifications inbox (`/w/[slug]/notifications`): sidebar "Inbox" (was a link to /dashboard) with unread badge, mark one/all read, older pages, server-resolved links; `?task=<id>` opens a task on the board. Fixed `unreadOnly=false` being read as true.
