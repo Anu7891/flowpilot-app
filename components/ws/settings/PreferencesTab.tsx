@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { isPrefEnabled } from '@/src/shared/notificationPrefs';
 import { type Settings } from '../api';
 import { useSettings, useSaveSettings } from '../hooks';
 import { Icon, useToast } from '../ui';
@@ -7,11 +8,12 @@ import { Icon, useToast } from '../ui';
 const TIMEZONES = ['UTC', 'Asia/Kolkata', 'America/New_York', 'America/Los_Angeles', 'Europe/London', 'Europe/Berlin', 'Asia/Singapore', 'Australia/Sydney'];
 const DATE_FORMATS = ['DD MMM YYYY', 'MM/DD/YYYY', 'DD/MM/YYYY', 'YYYY-MM-DD'];
 const VIEWS = ['board', 'list', 'timeline'];
-const NOTIF_KEYS: { key: string; label: string }[] = [
+const NOTIF_KEYS: { key: string; label: string; soon?: boolean }[] = [
   { key: 'taskAssigned', label: 'When a task is assigned to me' },
-  { key: 'mentions', label: 'When I’m mentioned in a comment' },
+  { key: 'comments', label: 'When someone comments on my task' },
   { key: 'invites', label: 'Invitation activity' },
-  { key: 'weeklyDigest', label: 'Weekly workspace digest' },
+  { key: 'mentions', label: 'When I’m mentioned in a comment', soon: true },
+  { key: 'weeklyDigest', label: 'Weekly workspace digest', soon: true },
 ];
 
 export default function PreferencesTab({ slug, canEdit }: { slug: string; canEdit: boolean }) {
@@ -27,7 +29,7 @@ export default function PreferencesTab({ slug, canEdit }: { slug: string; canEdi
 
   const prefs = s.notificationPrefs ?? {};
   function setField<K extends keyof Settings>(k: K, v: Settings[K]) { setS((p) => (p ? { ...p, [k]: v } : p)); }
-  function toggle(key: string) { setS((p) => (p ? { ...p, notificationPrefs: { ...p.notificationPrefs, [key]: !p.notificationPrefs?.[key] } } : p)); }
+  function toggle(key: string) { setS((p) => (p ? { ...p, notificationPrefs: { ...p.notificationPrefs, [key]: !isPrefEnabled(p.notificationPrefs, key) } } : p)); }
 
   function save() {
     if (!s) return;
@@ -70,9 +72,9 @@ export default function PreferencesTab({ slug, canEdit }: { slug: string; canEdi
         <label style={{ fontSize: 13, fontWeight: 500 }}>Notifications</label>
         <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 4 }}>
           {NOTIF_KEYS.map((n) => (
-            <label key={n.key} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '6px 0', cursor: canEdit ? 'pointer' : 'default' }}>
-              <input type="checkbox" checked={!!prefs[n.key]} disabled={!canEdit} onChange={() => toggle(n.key)} />
-              <span>{n.label}</span>
+            <label key={n.key} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '6px 0', cursor: canEdit && !n.soon ? 'pointer' : 'default' }}>
+              <input type="checkbox" checked={!n.soon && isPrefEnabled(prefs, n.key)} disabled={!canEdit || n.soon} onChange={() => toggle(n.key)} />
+              <span>{n.label}{n.soon ? ' (coming soon)' : ''}</span>
             </label>
           ))}
         </div>

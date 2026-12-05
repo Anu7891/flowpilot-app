@@ -4,7 +4,7 @@ import { invitationRepo } from '../repositories/invitation.repository';
 import { memberRepo } from '../repositories/member.repository';
 import { userRepo } from '../repositories/user.repository';
 import { activityRepo } from '../repositories/activity.repository';
-import { notificationRepo } from '../repositories/notification.repository';
+import { notify } from './notify';
 import { requirePermission } from '../permissions/guard';
 import { workspaceService } from './workspace.service';
 import { allowRequest } from '../utils/ratelimit';
@@ -59,7 +59,7 @@ export const invitationService = {
     });
     void activityRepo.log({ workspaceId: workspace.id, userId: actor.userId, entityType: 'MEMBER', entityId: invitation.id, action: 'invitation.sent', metadata: { email: dto.email, role: dto.role } });
     if (invitee) {
-      void notificationRepo.create({ userId: invitee.id, type: 'WORKSPACE_INVITE', title: `You're invited to join ${workspace.name}`, metadata: { token: invitation.token, workspaceSlug: workspace.slug } });
+      await notify(workspace.id, { userId: invitee.id, type: 'WORKSPACE_INVITE', title: `You're invited to join ${workspace.name}`, metadata: { token: invitation.token, workspaceSlug: workspace.slug } });
     }
     return { invitation, inviteUrl: inviteUrl(invitation.token) };
   },
@@ -97,7 +97,7 @@ export const invitationService = {
     await userRepo.touchActivity(actor.userId, inv.workspaceId);
     void activityRepo.log({ workspaceId: inv.workspaceId, userId: actor.userId, entityType: 'MEMBER', entityId: actor.userId, action: 'invitation.accepted' });
     if (inv.inviter) {
-      void notificationRepo.create({ userId: inv.inviter.id, type: 'INVITE_ACCEPTED', title: `${user.name} accepted your invite to ${inv.workspace.name}`, metadata: { workspaceSlug: inv.workspace.slug } });
+      await notify(inv.workspaceId, { userId: inv.inviter.id, type: 'INVITE_ACCEPTED', title: `${user.name} accepted your invite to ${inv.workspace.name}`, metadata: { workspaceSlug: inv.workspace.slug } });
     }
     return { workspaceSlug: inv.workspace.slug, alreadyMember: false };
   },

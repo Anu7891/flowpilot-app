@@ -15,6 +15,16 @@ Newest entries at the top.
 
 ---
 
+## 2026-12-05 — am (PR 1)
+
+**Done:** Workspace notification preferences now actually work (`services/notify.ts` + `src/shared/notificationPrefs.ts`; opt-out, so unsaved = on). Mentions/digest toggles marked "coming soon". Notification sends are awaited and never throw. 175 tests.
+
+**PR:** #29
+
+**Next:** there is no notifications inbox UI yet although the API exists.
+
+---
+
 ## 2026-12-04 — pm (PR 2)
 
 **Done:** Task panel pages through comments (30 at a time, "Show older comments") instead of stopping at the latest 100; a failed load now shows "Try again" instead of "No comments yet". Cache helpers in `src/shared/commentPages.ts` (tests) + an e2e step. 169 unit tests.

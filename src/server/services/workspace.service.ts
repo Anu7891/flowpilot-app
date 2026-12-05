@@ -3,6 +3,7 @@ import { memberRepo } from '../repositories/member.repository';
 import { userRepo } from '../repositories/user.repository';
 import { activityRepo } from '../repositories/activity.repository';
 import { notificationRepo } from '../repositories/notification.repository';
+import { notify } from './notify';
 import { requireMembership, requirePermission } from '../permissions/guard';
 import { conflict, forbidden, notFound } from '../utils/errors';
 import type { Actor } from '../types/context';
@@ -77,7 +78,7 @@ export const workspaceService = {
     if (await memberRepo.find(workspace.id, invitee.id)) throw conflict('Already a member of this workspace.');
     const member = await memberRepo.add({ workspaceId: workspace.id, userId: invitee.id, role: dto.role, invitedBy: actor.userId });
     void activityRepo.log({ workspaceId: workspace.id, userId: actor.userId, entityType: 'MEMBER', entityId: invitee.id, action: 'member.invited', metadata: { role: dto.role } });
-    void notificationRepo.create({ userId: invitee.id, type: 'MEMBER_JOINED', title: `You were added to ${workspace.name}`, metadata: { workspaceSlug: workspace.slug } });
+    await notify(workspace.id, { userId: invitee.id, type: 'MEMBER_JOINED', title: `You were added to ${workspace.name}`, metadata: { workspaceSlug: workspace.slug } });
     return member;
   },
 
@@ -89,7 +90,7 @@ export const workspaceService = {
     if (target.role === 'OWNER') throw forbidden("The owner's role can't be changed. Transfer ownership first.");
     const updated = await memberRepo.updateRole(workspace.id, targetUserId, dto.role);
     void activityRepo.log({ workspaceId: workspace.id, userId: actor.userId, entityType: 'MEMBER', entityId: targetUserId, action: 'member.role_changed', metadata: { from: target.role, to: dto.role } });
-    void notificationRepo.create({ userId: targetUserId, type: 'ROLE_CHANGED', title: `Your role in ${workspace.name} is now ${dto.role.toLowerCase()}`, metadata: { workspaceSlug: workspace.slug } });
+    await notify(workspace.id, { userId: targetUserId, type: 'ROLE_CHANGED', title: `Your role in ${workspace.name} is now ${dto.role.toLowerCase()}`, metadata: { workspaceSlug: workspace.slug } });
     return updated;
   },
 
@@ -103,7 +104,7 @@ export const workspaceService = {
     await memberRepo.remove(workspace.id, targetUserId);
     void activityRepo.log({ workspaceId: workspace.id, userId: actor.userId, entityType: 'MEMBER', entityId: targetUserId, action: leavingSelf ? 'member.left' : 'member.removed' });
     if (!leavingSelf) {
-      void notificationRepo.create({ userId: targetUserId, type: 'MEMBER_REMOVED', title: `You were removed from ${workspace.name}`, metadata: {} });
+      await notify(workspace.id, { userId: targetUserId, type: 'MEMBER_REMOVED', title: `You were removed from ${workspace.name}`, metadata: {} });
     }
   },
 
