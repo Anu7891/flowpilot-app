@@ -15,6 +15,18 @@ Newest entries at the top.
 
 ---
 
+## 2026-12-05 — pm (PR 2)
+
+**Done:** "Recent activity" card on the workspace home (the API existed, no screen showed it): readable sentences (`src/shared/activity.ts`), links to live tasks/projects resolved in two batched queries per page, "Show older". 193 tests + an e2e step. PR #31 merged.
+
+**PR:** #32
+
+**Help chahiye:** none new (password-reset migration on the real DB, if not run yet: `npx prisma migrate deploy`).
+
+**Next:** `timezone` / `dateFormat` settings look unused by the UI; member rows in the feed don't name the affected person.
+
+---
+
 ## 2026-12-05 — pm (PR 1)
 
 **Done:** The workspace "Default view" setting now applies when a project opens (it was saved but ignored). Options are board/list/calendar; the never-built "timeline" maps to calendar (`src/shared/projectView.ts`). 186 tests + an e2e step.

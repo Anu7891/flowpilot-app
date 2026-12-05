@@ -131,6 +131,16 @@ test('signup, create a workspace and project, then add and move a task', async (
       await expect(page.getByRole('group', { name: 'Backlog' })).toBeVisible();
     });
 
+    await test.step('the home page lists recent activity with links', async () => {
+      await page.goto(`/w/${slug}`);
+      const feed = page.getByRole('region', { name: 'Recent activity' });
+      await expect(feed.getByRole('link', { name: taskTitle }).first()).toBeVisible();
+      await feed.getByRole('link', { name: taskTitle }).first().click();
+      await expect(panel).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(panel).toBeHidden();
+    });
+
     await page.locator('aside').getByRole('button', { name: 'New project' }).click();
     await expect(page.getByRole('dialog', { name: 'Create project' })).toBeVisible();
     await expect(page).toHaveURL(/\/projects$/);

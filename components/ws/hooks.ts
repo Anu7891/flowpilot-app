@@ -11,7 +11,7 @@
  */
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { addNewest, oldestFirst, removeById, replaceById, type Paged } from '@/src/shared/commentPages';
-import { get, getAll, getNotifications, getPage, post, patch, del } from './api';
+import { type Activity, get, getAll, getNotifications, getPage, post, patch, del } from './api';
 import type {
   WorkspaceSummary,
   Member,
@@ -32,6 +32,7 @@ export const qk = {
   members: (slug: string) => ['workspace', slug, 'members'] as const,
   invitations: (slug: string) => ['workspace', slug, 'invitations'] as const,
   settings: (slug: string) => ['workspace', slug, 'settings'] as const,
+  activity: (slug: string) => ['workspace', slug, 'activity'] as const,
   project: (projectId: string) => ['project', projectId] as const,
   tasks: (projectId: string) => ['project', projectId, 'tasks'] as const,
   comments: (taskId: string) => ['task', taskId, 'comments'] as const,
@@ -273,6 +274,17 @@ export function useUnreadCount() {
     queryKey: ['notifications', 'unread'],
     queryFn: async () => (await getNotifications(null, 1)).unreadCount,
     refetchInterval: 60_000,
+  });
+}
+
+export function useActivity(slug: string) {
+  return useInfiniteQuery({
+    queryKey: qk.activity(slug),
+    queryFn: ({ pageParam }) => getPage<Activity>(`/workspaces/${slug}/activity?limit=10`, pageParam),
+    initialPageParam: null as string | null,
+    getNextPageParam: (last) => last.nextCursor,
+    // Almost any action elsewhere in the app adds a row, so refetch on every visit.
+    staleTime: 0,
   });
 }
 
