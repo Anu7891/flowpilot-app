@@ -75,7 +75,7 @@ describe('notificationService', () => {
 describe('activityService', () => {
   it('pages the activity of a workspace for members only', async () => {
     activityRepo.listByWorkspace.mockResolvedValue([row('a')]);
-    await expect(activityService.list(member, 'acme', { limit: 20 })).resolves.toEqual({ items: [{ ...row('a'), target: null }], nextCursor: null });
+    await expect(activityService.list(member, 'acme', { limit: 20 })).resolves.toEqual({ items: [{ ...row('a'), target: null, person: null }], nextCursor: null });
     await expect(activityService.list(outsider, 'acme', { limit: 20 })).rejects.toMatchObject({ status: 404 });
   });
 });

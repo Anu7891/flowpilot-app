@@ -27,4 +27,14 @@ describe('describeActivity', () => {
   it('has a safe fallback for unknown actions', () => {
     expect(describeActivity({ action: 'something.new', metadata: {}, target: null }).verb).toBe('made a change');
   });
+
+  it('names the person a member event is about', () => {
+    const row = (action: string, metadata: unknown, person: string | null) => describeActivity({ action, metadata, target: null, person }).verb;
+    expect(row('member.invited', { role: 'ADMIN' }, 'Priya')).toBe('added Priya as admin');
+    expect(row('member.invited', { role: 'ADMIN' }, null)).toBe('added a member as admin');
+    expect(row('member.role_changed', { to: 'MEMBER' }, 'Priya')).toBe('changed Priya’s role to member');
+    expect(row('member.role_changed', { to: 'MEMBER' }, null)).toBe('changed a member’s role to member');
+    expect(row('member.removed', {}, 'Priya')).toBe('removed Priya');
+    expect(row('member.removed', {}, null)).toBe('removed a member');
+  });
 });
