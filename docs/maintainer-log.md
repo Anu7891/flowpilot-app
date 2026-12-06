@@ -19,7 +19,7 @@ Newest entries at the top.
 
 **Done:** The workspace `dateFormat` / `timezone` settings now actually apply. `src/shared/dateFormat.ts` (pure, 8 tests) + `DateFormatProvider` in `AppShell`; used by due-date chips, activity feed, notifications, members/invitations tables. Due dates stay calendar days (no tz shift); createdAt-style moments show in the workspace timezone. 200 tests.
 
-**PR:** see title "feat: apply workspace date format and timezone"
+**PR:** #33
 
 **Help chahiye:** none.
 
