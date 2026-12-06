@@ -35,6 +35,15 @@ describe('activityService.list', () => {
     expect(activityRepo.liveProjects).toHaveBeenCalledWith('w1', ['p1']);
   });
 
+  it('names the person member events are about, in one batched lookup', async () => {
+    activityRepo.userNames.mockResolvedValue([{ id: 'u2', name: 'Priya' }]);
+    activityRepo.listByWorkspace.mockResolvedValue([row('a', 'MEMBER', 'u2'), row('b', 'MEMBER', 'u2'), row('c', 'MEMBER', 'ghost'), row('d', 'TASK', 't1')]);
+    const { items } = await activityService.list(actor, 'acme', { limit: 10 });
+    expect(items.map((i) => i.person)).toEqual(['Priya', 'Priya', null, null]);
+    expect(activityRepo.userNames).toHaveBeenCalledTimes(1);
+    expect(activityRepo.userNames).toHaveBeenCalledWith(['u2', 'ghost']);
+  });
+
   it('hides the workspace from non-members', async () => {
     await expect(activityService.list({ userId: 'stranger' } as never, 'acme', { limit: 10 })).rejects.toMatchObject({ status: 404 });
     expect(activityRepo.listByWorkspace).not.toHaveBeenCalled();

@@ -15,6 +15,18 @@ Newest entries at the top.
 
 ---
 
+## 2026-12-06 — pm (PR 1)
+
+**Done:** Activity feed member rows now name the person ("added Priya as admin", "removed Priya", "changed Priya’s role to member"). Service resolves names for MEMBER rows in one batched query (`activityRepo.userNames`); `describeActivity` takes an optional `person`. Falls back to "a member" if the user is gone.
+
+**PR:** #35
+
+**Help chahiye:** none.
+
+**Next:** calendar month heading / task panel date input ignore the date format (native input); own improvements.
+
+---
+
 ## 2026-12-06 — am (PR 1)
 
 **Done:** The workspace `dateFormat` / `timezone` settings now actually apply. `src/shared/dateFormat.ts` (pure, 8 tests) + `DateFormatProvider` in `AppShell`; used by due-date chips, activity feed, notifications, members/invitations tables. Due dates stay calendar days (no tz shift); createdAt-style moments show in the workspace timezone. 200 tests.

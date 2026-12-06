@@ -30,6 +30,10 @@ export const activityRepo = {
       select: { id: true, title: true, projectId: true },
     }),
 
+  /** Display names for the people member events are about (they may have left since). */
+  userNames: (ids: string[]) =>
+    prisma.user.findMany({ where: { id: { in: ids } }, select: { id: true, name: true } }),
+
   liveProjects: (workspaceId: string, ids: string[]) =>
     prisma.project.findMany({
       where: { id: { in: ids }, workspaceId, deletedAt: null },

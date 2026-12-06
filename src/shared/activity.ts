@@ -11,7 +11,7 @@ const STATUS: Record<TaskStatus, string> = {
   IN_REVIEW: 'In review', DONE: 'Done', CANCELED: 'Canceled',
 };
 
-export function describeActivity(row: { action: string; metadata: unknown; target: ActivityTarget | null }): ActivityText {
+export function describeActivity(row: { action: string; metadata: unknown; target: ActivityTarget | null; person?: string | null }): ActivityText {
   const meta = (row.metadata && typeof row.metadata === 'object' ? row.metadata : {}) as Record<string, unknown>;
   const str = (v: unknown) => (typeof v === 'string' && v ? v : null);
   const say = (verb: string, subject: string | null = null, suffix = '') => ({ verb, subject, suffix });
@@ -19,6 +19,7 @@ export function describeActivity(row: { action: string; metadata: unknown; targe
   const named = (fallback: string) => row.target?.label ?? str(meta.title) ?? str(meta.name) ?? fallback;
   const role = str(meta.role)?.toLowerCase();
   const toRole = str(meta.to)?.toLowerCase();
+  const who = str(row.person);
   const status = STATUS[meta.to as TaskStatus];
 
   switch (row.action) {
@@ -35,10 +36,10 @@ export function describeActivity(row: { action: string; metadata: unknown; targe
     case 'workspace.archived': return say('archived the workspace');
     case 'workspace.deleted': return say('deleted the workspace');
     case 'workspace.settings_updated': return say('changed the workspace preferences');
-    case 'member.invited': return say(role ? `added a member as ${role}` : 'added a member');
-    case 'member.role_changed': return say(toRole ? `changed a member’s role to ${toRole}` : 'changed a member’s role');
+    case 'member.invited': return say(`added ${who ?? 'a member'}${role ? ` as ${role}` : ''}`);
+    case 'member.role_changed': return say(who ? `changed ${who}’s role${toRole ? ` to ${toRole}` : ''}` : toRole ? `changed a member’s role to ${toRole}` : 'changed a member’s role');
     case 'member.left': return say('left the workspace');
-    case 'member.removed': return say('removed a member');
+    case 'member.removed': return say(`removed ${who ?? 'a member'}`);
     // The invited address is deliberately left out of the feed.
     case 'invitation.sent': return say('sent an invitation');
     case 'invitation.accepted': return say('joined the workspace');

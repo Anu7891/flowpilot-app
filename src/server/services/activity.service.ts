@@ -17,10 +17,13 @@ async function withTargets<T extends Row>(workspace: { id: string; slug: string 
   const idsOf = (match: (r: Row) => boolean) => [...new Set(rows.filter(match).map((r) => r.entityId))];
   const taskIds = idsOf(isTask);
   const projectIds = idsOf((r) => r.entityType === 'PROJECT');
-  const [tasks, projects] = await Promise.all([
+  const personIds = idsOf((r) => r.entityType === 'MEMBER');
+  const [tasks, projects, people] = await Promise.all([
     taskIds.length ? activityRepo.liveTasks(workspace.id, taskIds) : [],
     projectIds.length ? activityRepo.liveProjects(workspace.id, projectIds) : [],
+    personIds.length ? activityRepo.userNames(personIds) : [],
   ]);
+  const names = new Map(people.map((u) => [u.id, u.name]));
 
   const base = `/w/${workspace.slug}/projects`;
   const taskTargets = new Map<string, ActivityTarget>(
@@ -31,6 +34,8 @@ async function withTargets<T extends Row>(workspace: { id: string; slug: string 
   );
   return rows.map((r) => ({
     ...r,
+    /** Who a member event is about (added / removed / role changed). */
+    person: r.entityType === 'MEMBER' ? names.get(r.entityId) ?? null : null,
     target: (isTask(r) ? taskTargets.get(r.entityId) : r.entityType === 'PROJECT' ? projectTargets.get(r.entityId) : undefined) ?? null,
   }));
 }
