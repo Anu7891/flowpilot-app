@@ -19,7 +19,7 @@ Newest entries at the top.
 
 **Done:** Activity feed member rows now name the person ("added Priya as admin", "removed Priya", "changed Priya’s role to member"). Service resolves names for MEMBER rows in one batched query (`activityRepo.userNames`); `describeActivity` takes an optional `person`. Falls back to "a member" if the user is gone.
 
-**PR:** (this PR)
+**PR:** #35
 
 **Help chahiye:** none.
 
