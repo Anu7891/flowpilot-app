@@ -2,6 +2,7 @@
 import { Icon } from '../ui';
 import type { TaskPriority } from '../api';
 import { dueKey, todayKey } from '@/src/shared/calendar';
+import { useDateFormat } from '../dateContext';
 
 export function PriorityPill({ priority }: { priority: TaskPriority }) {
   if (priority === 'NONE') return null;
@@ -11,10 +12,11 @@ export function PriorityPill({ priority }: { priority: TaskPriority }) {
 }
 
 export function DueLabel({ due }: { due: string | null }) {
+  const fmt = useDateFormat();
   if (!due) return null;
   // Compare and format as calendar days so every timezone sees the same date.
   const overdue = dueKey(due) < todayKey();
-  const label = new Date(due).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', timeZone: 'UTC' });
+  const label = fmt.day(due, false);
   return <span className={`due ${overdue ? 'overdue' : ''}`}><Icon name="i-cal" /> {label}</span>;
 }
 

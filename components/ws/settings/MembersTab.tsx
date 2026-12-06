@@ -3,12 +3,14 @@ import { useMemo, useState } from 'react';
 import { type Member, type Role } from '../api';
 import { useMembers, useChangeMemberRole, useRemoveMember } from '../hooks';
 import Modal from '../Modal';
-import { Icon, initials, timeAgo, fmtDate, useToast } from '../ui';
+import { Icon, initials, timeAgo, useToast } from '../ui';
+import { useDateFormat } from '../dateContext';
 
 const ASSIGNABLE: Role[] = ['ADMIN', 'MEMBER', 'GUEST'];
 
 export default function MembersTab({ slug, myRole }: { slug: string; myRole: Role }) {
   const toast = useToast();
+  const fmt = useDateFormat();
   const membersQuery = useMembers(slug);
   const members = membersQuery.isError ? [] : membersQuery.data ?? null;
   const changeRoleMut = useChangeMemberRole(slug);
@@ -89,7 +91,7 @@ export default function MembersTab({ slug, myRole }: { slug: string; myRole: Rol
                       </select>
                     )}
                   </td>
-                  <td className="muted">{fmtDate(m.joinedAt)}</td>
+                  <td className="muted">{fmt.moment(m.joinedAt).slice(0, -6)}</td>
                   <td className="muted">{timeAgo(m.user.lastActiveAt)}</td>
                   <td className="right">
                     {isOwner ? <span className="muted">—</span> : (
