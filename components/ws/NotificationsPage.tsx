@@ -3,11 +3,11 @@ import Link from 'next/link';
 import { ApiError, type Notification } from './api';
 import { useMarkRead, useNotifications } from './hooks';
 import { Icon, useToast } from './ui';
-
-const when = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+import { useDateFormat } from './dateContext';
 
 export default function NotificationsPage() {
   const toast = useToast();
+  const fmt = useDateFormat();
   const list = useNotifications();
   const markRead = useMarkRead();
   const items = list.data?.pages.flatMap((p) => p.items) ?? [];
@@ -21,7 +21,7 @@ export default function NotificationsPage() {
     return (
       <span style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
         <span style={{ fontWeight: n.isRead ? 400 : 600 }}>{!n.isRead && <span aria-label="Unread">● </span>}{n.title}</span>
-        <time className="muted" style={{ fontSize: 12 }} dateTime={n.createdAt}>{when.format(new Date(n.createdAt))}</time>
+        <time className="muted" style={{ fontSize: 12 }} dateTime={n.createdAt}>{fmt.moment(n.createdAt)}</time>
       </span>
     );
   }

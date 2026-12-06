@@ -3,11 +3,11 @@ import Link from 'next/link';
 import { describeActivity } from '@/src/shared/activity';
 import { ApiError } from './api';
 import { useActivity } from './hooks';
-
-const when = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+import { useDateFormat } from './dateContext';
 
 export default function ActivityFeed({ slug }: { slug: string }) {
   const feed = useActivity(slug);
+  const fmt = useDateFormat();
   const items = feed.data?.pages.flatMap((p) => p.items) ?? [];
 
   return (
@@ -30,7 +30,7 @@ export default function ActivityFeed({ slug }: { slug: string }) {
               <strong>{a.user?.name ?? 'Someone'}</strong> {verb}
               {subject && <> {a.target ? <Link href={a.target.href} style={{ textDecoration: 'underline' }}>{subject}</Link> : <span>“{subject}”</span>}</>}
               {suffix && ` ${suffix}`}
-              <time className="muted" style={{ display: 'block', fontSize: 12 }} dateTime={a.createdAt}>{when.format(new Date(a.createdAt))}</time>
+              <time className="muted" style={{ display: 'block', fontSize: 12 }} dateTime={a.createdAt}>{fmt.moment(a.createdAt)}</time>
             </li>
           );
         })}

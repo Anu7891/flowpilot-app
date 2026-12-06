@@ -2,7 +2,8 @@
 import { useState } from 'react';
 import { type Invitation, type Role } from '../api';
 import { useInvitations, useCreateInvite, useResendInvite, useRevokeInvite } from '../hooks';
-import { Icon, fmtDate, useToast } from '../ui';
+import { Icon, useToast } from '../ui';
+import { useDateFormat } from '../dateContext';
 
 const STATUS_VARIANT: Record<string, string> = {
   PENDING: 'warning', ACCEPTED: 'success', EXPIRED: 'neutral', REVOKED: 'neutral', REJECTED: 'danger',
@@ -10,6 +11,7 @@ const STATUS_VARIANT: Record<string, string> = {
 
 export default function InvitationsTab({ slug }: { slug: string }) {
   const toast = useToast();
+  const fmt = useDateFormat();
   const invitesQuery = useInvitations(slug);
   const invites = invitesQuery.isError ? [] : invitesQuery.data ?? null;
   const createMut = useCreateInvite(slug);
@@ -96,7 +98,7 @@ export default function InvitationsTab({ slug }: { slug: string }) {
                     <td>{inv.email}</td>
                     <td style={{ textTransform: 'capitalize' }}>{inv.role.toLowerCase()}</td>
                     <td><span className={`badge badge-${STATUS_VARIANT[inv.status] ?? 'neutral'}`} style={{ textTransform: 'capitalize' }}>{inv.status.toLowerCase()}</span></td>
-                    <td className="muted">{fmtDate(inv.expiresAt)}</td>
+                    <td className="muted">{fmt.moment(inv.expiresAt).slice(0, -6)}</td>
                     <td className="right">
                       <div style={{ display: 'inline-flex', gap: 6 }}>
                         {canResend && (

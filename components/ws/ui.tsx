@@ -27,10 +27,6 @@ export function timeAgo(iso: string | null): string {
   return `${Math.floor(mo / 12)}y ago`;
 }
 
-export function fmtDate(iso: string): string {
-  return new Date(iso).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-}
-
 // ---- Toast ----
 type Toast = { msg: string; err?: boolean };
 const ToastCtx = createContext<(t: Toast) => void>(() => {});

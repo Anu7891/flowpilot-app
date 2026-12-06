@@ -15,6 +15,18 @@ Newest entries at the top.
 
 ---
 
+## 2026-12-06 — am (PR 1)
+
+**Done:** The workspace `dateFormat` / `timezone` settings now actually apply. `src/shared/dateFormat.ts` (pure, 8 tests) + `DateFormatProvider` in `AppShell`; used by due-date chips, activity feed, notifications, members/invitations tables. Due dates stay calendar days (no tz shift); createdAt-style moments show in the workspace timezone. 200 tests.
+
+**PR:** see title "feat: apply workspace date format and timezone"
+
+**Help chahiye:** none.
+
+**Next:** member rows in the activity feed don't name the affected person; calendar month heading / task panel date input ignore the format (native input).
+
+---
+
 ## 2026-12-05 — pm (PR 2)
 
 **Done:** "Recent activity" card on the workspace home (the API existed, no screen showed it): readable sentences (`src/shared/activity.ts`), links to live tasks/projects resolved in two batched queries per page, "Show older". 193 tests + an e2e step. PR #31 merged.
