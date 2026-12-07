@@ -19,7 +19,7 @@ Newest entries at the top.
 
 **Done:** Added `app/not-found.tsx` (custom 404) and `app/error.tsx` (render-error boundary with "Try again"); the app had neither, so unknown URLs and crashes showed Next's bare defaults. Verified: typecheck, build, 202 tests.
 
-**PR:** (this PR)
+**PR:** #36
 
 **Help chahiye:** `npm audit --omit=dev` reports next (critical), postcss, zod (high). Fixes need major upgrades (Next 14 -> newer, zod 4) — a product/upgrade decision, skipped.
 
