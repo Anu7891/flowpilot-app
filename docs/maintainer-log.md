@@ -15,6 +15,18 @@ Newest entries at the top.
 
 ---
 
+## 2026-12-07 — am (PR 1)
+
+**Done:** Added `app/not-found.tsx` (custom 404) and `app/error.tsx` (render-error boundary with "Try again"); the app had neither, so unknown URLs and crashes showed Next's bare defaults. Verified: typecheck, build, 202 tests.
+
+**PR:** (this PR)
+
+**Help chahiye:** `npm audit --omit=dev` reports next (critical), postcss, zod (high). Fixes need major upgrades (Next 14 -> newer, zod 4) — a product/upgrade decision, skipped.
+
+**Next:** calendar month heading / task panel date input ignore the date format; own improvements.
+
+---
+
 ## 2026-12-06 — pm (PR 1)
 
 **Done:** Activity feed member rows now name the person ("added Priya as admin", "removed Priya", "changed Priya’s role to member"). Service resolves names for MEMBER rows in one batched query (`activityRepo.userNames`); `describeActivity` takes an optional `person`. Falls back to "a member" if the user is gone.
