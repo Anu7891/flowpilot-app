@@ -15,6 +15,18 @@ Newest entries at the top.
 
 ---
 
+## 2026-12-07 — pm (PR 1)
+
+**Done:** Service tests for the last two untested services: `notification.service` (own rows only, unread count, links only for still-openable tasks, skip lookup when no task ids, mark read ids vs all) and `settings.service` (everyone reads, only OWNER/ADMIN update + activity log, non-members 404). 13 new tests.
+
+**PR:** #37
+
+**Help chahiye:** none new (npm audit upgrades from the am entry still need a decision).
+
+**Next:** own improvements (calendar heading / date input ignoring date format is minor — native input).
+
+---
+
 ## 2026-12-07 — am (PR 1)
 
 **Done:** Added `app/not-found.tsx` (custom 404) and `app/error.tsx` (render-error boundary with "Try again"); the app had neither, so unknown URLs and crashes showed Next's bare defaults. Verified: typecheck, build, 202 tests.
