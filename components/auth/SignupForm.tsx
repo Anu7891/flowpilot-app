@@ -10,6 +10,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useMutation } from '@tanstack/react-query';
 import { post, ApiError } from '../ws/api';
+import { withNext } from '@/src/shared/safeNext';
 
 type SignupResult = { user: { name: string; email: string } };
 
@@ -32,7 +33,8 @@ const STR_LABELS = [
   'Very strong password',
 ];
 
-export default function SignupForm() {
+/** `next` (e.g. an invite link) is already validated by the page; it replaces onboarding. */
+export default function SignupForm({ next }: { next: string | null }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [pass, setPass] = useState('');
@@ -44,7 +46,7 @@ export default function SignupForm() {
   const signup = useMutation({
     mutationFn: (input: { name: string; email: string; password: string }) =>
       post<SignupResult>('/auth/signup', input),
-    onSuccess: () => window.location.assign('/onboarding'),
+    onSuccess: () => window.location.assign(next ?? '/onboarding'),
   });
 
   const level = strength(pass);
@@ -73,7 +75,7 @@ export default function SignupForm() {
           <div className="auth-form">
             <div className="af-top">
               <span className="logo"><span className="logo-mark"><svg><use href="#i-flow" /></svg></span>FlowPilot</span>
-              <span className="aux">Have an account? <Link href="/login">Sign in</Link></span>
+              <span className="aux">Have an account? <Link href={withNext('/login', next)}>Sign in</Link></span>
             </div>
             <div className="auth-card">
               <h1>Create your account</h1>

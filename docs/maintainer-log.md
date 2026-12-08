@@ -15,6 +15,18 @@ Newest entries at the top.
 
 ---
 
+## 2026-12-08 — am (PR 1)
+
+**Done:** Fixed lost invite links: `/login?next=/invite/...` was ignored (always went to /dashboard, or onboarding after signup). Login and signup now honor `next` through `src/shared/safeNext.ts` (same-site paths only, tests) + `e2e/auth-redirect.spec.ts`.
+
+**PR:** #38
+
+**Help chahiye:** none new.
+
+**Next:** own improvements.
+
+---
+
 ## 2026-12-07 — pm (PR 1)
 
 **Done:** Service tests for the last two untested services: `notification.service` (own rows only, unread count, links only for still-openable tasks, skip lookup when no task ids, mark read ids vs all) and `settings.service` (everyone reads, only OWNER/ADMIN update + activity log, non-members 404). 13 new tests.
