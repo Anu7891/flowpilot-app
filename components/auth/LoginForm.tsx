@@ -22,7 +22,7 @@ export default function LoginForm({ next }: { next: string | null }) {
   const [remember, setRemember] = useState(true);
 
   const login = useMutation({
-    mutationFn: (input: { email: string; password: string }) =>
+    mutationFn: (input: { email: string; password: string; remember: boolean }) =>
       post<LoginResult>('/auth/login', input),
     onSuccess: () => {
       // Full navigation so the freshly-set session cookie is picked up.
@@ -40,7 +40,7 @@ export default function LoginForm({ next }: { next: string | null }) {
 
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    login.mutate({ email, password });
+    login.mutate({ email, password, remember });
   }
 
   return (

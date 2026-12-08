@@ -15,6 +15,18 @@ Newest entries at the top.
 
 ---
 
+## 2026-12-08 — am (PR 2)
+
+**Done:** The UI had no way to sign out (only the API): added "Sign out" in the sidebar. "Remember me" was ignored: unchecked now means a browser-session cookie + 1-day token. e2e for both.
+
+**PR:** #39
+
+**Help chahiye:** none new.
+
+**Next:** sessions stay valid after a password reset (stateless JWT; needs a `passwordChangedAt` column + migration the owner must run before deploying). Google/GitHub/SSO buttons and Terms/Privacy links on auth screens do nothing (needs provider keys / a product decision).
+
+---
+
 ## 2026-12-08 — am (PR 1)
 
 **Done:** Fixed lost invite links: `/login?next=/invite/...` was ignored (always went to /dashboard, or onboarding after signup). Login and signup now honor `next` through `src/shared/safeNext.ts` (same-site paths only, tests) + `e2e/auth-redirect.spec.ts`.

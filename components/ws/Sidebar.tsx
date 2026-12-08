@@ -2,6 +2,7 @@
 import { useRouter, usePathname } from 'next/navigation';
 import WorkspaceSwitcher from './WorkspaceSwitcher';
 import ThemeToggle from './ThemeToggle';
+import SignOutButton from './SignOutButton';
 import { Icon } from './ui';
 import { useProjects, usePrefetchProject, useUnreadCount } from './hooks';
 
@@ -56,6 +57,7 @@ export default function Sidebar({ slug }: { slug: string }) {
       <div className="side-bottom">
         <ThemeToggle />
         <button className="side-link" data-tour="settings" onClick={() => router.push(`/w/${slug}/settings`)}><Icon name="i-settings" /> Settings</button>
+        <SignOutButton />
       </div>
     </aside>
   );

@@ -10,6 +10,8 @@ export type SignupDto = z.infer<typeof signupSchema>;
 export const loginSchema = z.object({
   email: z.string().trim().toLowerCase().email(),
   password: z.string().min(1),
+  /** "Remember me for 30 days"; omitted means yes. */
+  remember: z.boolean().optional(),
 }).strict();
 export type LoginDto = z.infer<typeof loginSchema>;
 
