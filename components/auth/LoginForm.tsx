@@ -10,10 +10,12 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useMutation } from '@tanstack/react-query';
 import { post, ApiError } from '../ws/api';
+import { withNext } from '@/src/shared/safeNext';
 
 type LoginResult = { user: { name: string; email: string } };
 
-export default function LoginForm() {
+/** `next` is already validated by the page (see safeNextPath). */
+export default function LoginForm({ next }: { next: string | null }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPass, setShowPass] = useState(false);
@@ -24,7 +26,7 @@ export default function LoginForm() {
       post<LoginResult>('/auth/login', input),
     onSuccess: () => {
       // Full navigation so the freshly-set session cookie is picked up.
-      window.location.assign('/dashboard');
+      window.location.assign(next ?? '/dashboard');
     },
   });
 
@@ -48,7 +50,7 @@ export default function LoginForm() {
           <div className="auth-form">
             <div className="af-top">
               <span className="logo"><span className="logo-mark"><svg><use href="#i-flow" /></svg></span>FlowPilot</span>
-              <span className="aux">New here? <Link href="/signup">Create account</Link></span>
+              <span className="aux">New here? <Link href={withNext('/signup', next)}>Create account</Link></span>
             </div>
             <div className="auth-card">
               <h1>Welcome back</h1>
