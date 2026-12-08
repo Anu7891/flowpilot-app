@@ -15,6 +15,18 @@ Newest entries at the top.
 
 ---
 
+## 2026-12-08 — pm (owner asked in chat)
+
+**Done:** A password reset now ends older sessions. The JWT carries `pv` (HMAC of the current password hash), checked on each request (one small user lookup). No migration. Everyone signed in before this deploy has to sign in once.
+
+**PR:** #40
+
+**Help chahiye:** Next/zod major upgrade decision (from 12-07) still open.
+
+**Next:** own improvements.
+
+---
+
 ## 2026-12-08 — am (PR 2)
 
 **Done:** The UI had no way to sign out (only the API): added "Sign out" in the sidebar. "Remember me" was ignored: unchecked now means a browser-session cookie + 1-day token. e2e for both.

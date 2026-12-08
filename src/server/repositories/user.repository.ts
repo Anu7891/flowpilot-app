@@ -8,6 +8,9 @@ export const userRepo = {
 
   findPublicById: (id: string) => prisma.user.findUnique({ where: { id }, select: PUBLIC_USER }),
 
+  /** Only for the session check. */
+  findPasswordHash: (id: string) => prisma.user.findUnique({ where: { id }, select: { passwordHash: true } }),
+
   create: (data: { name: string; email: string; passwordHash: string; provider?: AuthProvider }) =>
     prisma.user.create({ data, select: PUBLIC_USER }),
 
