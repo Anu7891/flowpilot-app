@@ -10,6 +10,6 @@ export const POST = route(async (req) => {
   const dto = await parseBody(req, loginSchema);
   if (!allowRequest(`login:${ip}:${dto.email}`, 5, 60_000)) throw rateLimited();
   const user = await authService.login(dto);
-  await createSession(user.id);
+  await createSession(user.id, { remember: dto.remember });
   return ok({ user });
 });
