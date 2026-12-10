@@ -111,7 +111,7 @@ On Windows you can instead double-click `SETUP.bat` the first time and `START.ba
 
 ## Roadmap
 
-- [ ] Deploy a live demo (Vercel + Neon) with a one-click demo login
+- [ ] Deploy a live demo (Vercel + Neon) with a one-click demo login (steps: [docs/deploy-vercel.md](docs/deploy-vercel.md))
 - [x] Password reset backend (email delivery still needs a provider)
 - [ ] File attachments on tasks (schema exists, API pending)
 - [x] Search, calendar / due-date view
