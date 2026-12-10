@@ -15,6 +15,14 @@ Newest entries at the top.
 
 ---
 
+## 2026-12-10 — owner asked in chat
+
+**Done:** Vercel readiness: `postinstall: prisma generate` (Vercel caches deps, so the client must be generated on install) + `docs/deploy-vercel.md`. The actual deploy needs Anubhav's Vercel login; I cannot do it.
+
+**Help chahiye:** follow `docs/deploy-vercel.md` (about 10 minutes).
+
+---
+
 ## 2026-12-08 — pm (owner asked in chat)
 
 **Done:** A password reset now ends older sessions. The JWT carries `pv` (HMAC of the current password hash), checked on each request (one small user lookup). No migration. Everyone signed in before this deploy has to sign in once.
