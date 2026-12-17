@@ -13,6 +13,9 @@ You need: a Vercel account (free Hobby plan is fine) and the Neon database you a
 4. Click **Deploy**. Every merge to `main` then redeploys automatically.
 5. Open the URL, sign up, and create a workspace to check it works.
 
+## Optional: demo login
+Add `DEMO_MODE` = `1` to show a **Try the demo** button on the login page. Each visitor gets their own throwaway account with a sample project (limited to 5 per hour per IP). Remove the variable to switch it off. Demo accounts stay in the database, so delete rows whose email ends in `@demo.flowpilot.invalid` now and then to stay inside Neon's free storage.
+
 ## Good to know
 - **Emails are not sent yet.** Password-reset links are only printed in the Vercel function logs (Project -> Logs) until an email provider is added in `src/server/email/sendEmail.ts`.
 - **Rate limiting is in memory**, so on Vercel each server instance counts separately. Fine for a demo; use Redis (e.g. Upstash) before real traffic.

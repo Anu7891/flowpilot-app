@@ -80,11 +80,6 @@ export default function SignupForm({ next }: { next: string | null }) {
             <div className="auth-card">
               <h1>Create your account</h1>
               <p className="sub">Free for teams up to 10. No credit card required.</p>
-              <div className="sso">
-                <button className="btn btn-secondary" type="button"><svg><use href="#i-google" /></svg>Google</button>
-                <button className="btn btn-secondary" type="button"><svg><use href="#i-gh" /></svg>GitHub</button>
-              </div>
-              <div className="divider">or with email</div>
               <form onSubmit={onSubmit} noValidate>
                 <div className="field">
                   <label htmlFor="su-name">Full name</label>

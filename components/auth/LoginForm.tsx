@@ -15,7 +15,7 @@ import { withNext } from '@/src/shared/safeNext';
 type LoginResult = { user: { name: string; email: string } };
 
 /** `next` is already validated by the page (see safeNextPath). */
-export default function LoginForm({ next }: { next: string | null }) {
+export default function LoginForm({ next, demo = false }: { next: string | null; demo?: boolean }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPass, setShowPass] = useState(false);
@@ -28,6 +28,11 @@ export default function LoginForm({ next }: { next: string | null }) {
       // Full navigation so the freshly-set session cookie is picked up.
       window.location.assign(next ?? '/dashboard');
     },
+  });
+
+  const tryDemo = useMutation({
+    mutationFn: () => post<{ workspaceSlug: string }>('/auth/demo'),
+    onSuccess: ({ workspaceSlug }) => window.location.assign(`/w/${workspaceSlug}`),
   });
 
   const errorMsg = login.isError
@@ -63,11 +68,16 @@ export default function LoginForm({ next }: { next: string | null }) {
                 </div>
               )}
 
-              <div className="sso" style={{ marginTop: '4px' }}>
-                <button className="btn btn-secondary" type="button"><svg><use href="#i-google" /></svg>Google</button>
-                <button className="btn btn-secondary" type="button"><svg><use href="#i-gh" /></svg>GitHub</button>
-              </div>
-              <div className="divider">or with email</div>
+              {demo && (
+                <>
+                  <button className="btn btn-primary btn-lg w-full" type="button" onClick={() => tryDemo.mutate()} disabled={tryDemo.isPending || tryDemo.isSuccess}>
+                    {tryDemo.isPending || tryDemo.isSuccess ? <><span className="spinner" />Setting up your demo…</> : 'Try the demo'}
+                  </button>
+                  <p className="sub" style={{ margin: '8px 0 0', textAlign: 'center' }}>No signup. You get your own sample project.</p>
+                  {tryDemo.isError && <p className="err-msg" role="alert" style={{ justifyContent: 'center' }}>{tryDemo.error instanceof ApiError && tryDemo.error.status ? tryDemo.error.message : 'Could not reach FlowPilot. Try again.'}</p>}
+                  <div className="divider">or sign in with email</div>
+                </>
+              )}
 
               <form onSubmit={onSubmit} noValidate>
                 <div className="field">
@@ -104,7 +114,6 @@ export default function LoginForm({ next }: { next: string | null }) {
                 </button>
               </form>
             </div>
-            <p className="af-foot">Single sign-on (SAML) available on Enterprise — <a href="#">use SSO instead</a></p>
           </div>
 
           <div className="auth-panel">

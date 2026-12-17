@@ -15,6 +15,14 @@ Newest entries at the top.
 
 ---
 
+## 2026-12-17 — owner asked in chat
+
+**Done:** Demo mode: `POST /api/v1/auth/demo` (only when `DEMO_MODE=1`, 5/hour/IP) gives each visitor a private workspace with a sample project; "Try the demo" button on login. Removed the dead Google/GitHub/SSO buttons. `docs/backend-interview-notes.md` for interviews.
+
+**Help chahiye:** deploy on Vercel needs the owner's login (`docs/deploy-vercel.md`); set `DEMO_MODE=1` there. Demo accounts pile up in the DB; delete emails ending `@demo.flowpilot.invalid` now and then.
+
+---
+
 ## 2026-12-10 — owner asked in chat
 
 **Done:** Vercel readiness: `postinstall: prisma generate` (Vercel caches deps, so the client must be generated on install) + `docs/deploy-vercel.md`. The actual deploy needs Anubhav's Vercel login; I cannot do it.
